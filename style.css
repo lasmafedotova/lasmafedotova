@@ -470,17 +470,21 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .project-modal {
     border: 0;
+    padding: 0;
     width: 100%;
     max-width: 100%;
     height: 100%;
     max-height: 100%;
     background: var(--bg);
     color: var(--text);
+    overflow-y: auto;                      /* the pop-up scrolls: 3D → description → sketches */
 }
 
 .project-modal::backdrop { background: rgba(0, 0, 0, 0.5); }
 
-.modal-inner { padding-block: clamp(1.5rem, 3vw, 3.5rem); }
+/* ---------- Top band ---------- */
+
+.modal-hero { padding-top: clamp(1.25rem, 2.5vw, 2.5rem); }
 
 .modal-top {
     display: flex;
@@ -490,20 +494,19 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .modal-close { background: #f2f2f2; color: #111; }
 
-/* Black pop-up (cards with data-theme="dark", e.g. Tool) */
-.project-modal.modal--dark { background: #000; color: #fff; }
-.modal--dark .modal-close { background: #2b2b2b; color: #fff; }
+.modal-title { font-size: clamp(1.3rem, 2vw, 2.4rem); }
 
-.modal-title { font-size: clamp(1.1rem, 1.67vw, 2rem); }
+/* "Tool" in Lasmaportfolio; the year stays in Bodoni Moda (the font has no digits) */
+.modal-name {
+    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
+    font-weight: 400;
+}
 
 .modal-media {
     position: relative;
-    margin: clamp(1.5rem, 3vw, 3rem) auto;
-    width: min(100%, 1100px);
-    height: min(62vh, 92vw);                 /* fixed height, so the 3D view always fits */
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: #000 center / 60% no-repeat;   /* image shown while the 3D model loads */
+    width: 100%;
+    height: min(72vh, 95vw);               /* fixed height, so the 3D view always fits */
+    background: center / auto 60% no-repeat; /* image shown while the 3D model loads */
 }
 
 .modal-media model-viewer {
@@ -519,14 +522,40 @@ section[id] { scroll-margin-top: var(--header-h); }
     --poster-color: transparent;
 }
 
+/* Black top band (artworks with data-theme="dark", e.g. Tool) */
+.modal--dark .modal-hero { background: #000; color: #fff; }
+.modal--dark .modal-close { background: #2b2b2b; color: #fff; }
+.modal--dark .modal-body { color: #000; }
+
+/* ---------- White part ---------- */
+
+.modal-body {
+    background: #fff;
+    padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem);
+    text-align: center;
+}
+
 .modal-description {
+    max-width: 34em;
+    margin-inline: auto;
+    font-size: clamp(1rem, 1.35vw, 1.5rem);
+    line-height: 1.3;
+    white-space: pre-line;                 /* keeps the line breaks from the text */
+}
+
+.modal-sketches { margin-top: clamp(4rem, 8vw, 8rem); }
+
+.modal-sketches-title {
     font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
     font-weight: 400;
-    max-width: 1100px;
+    font-size: clamp(1.6rem, 2.6vw, 3rem);
+    margin-bottom: clamp(2rem, 4vw, 4rem);
+}
+
+.modal-sketches img {
+    width: min(100%, 900px);
+    height: auto;
     margin-inline: auto;
-    font-size: clamp(0.95rem, 1.25vw, 1.5rem);
-    line-height: 1.45;
-    white-space: pre-line;
 }
 
 /* ============================================

@@ -151,19 +151,28 @@ const VIEWER_LOOK = {
 };
 
 const modal = document.getElementById('project-modal');
-const modalTitle = modal.querySelector('.modal-title');
+const modalName = modal.querySelector('.modal-name');
+const modalYear = modal.querySelector('.modal-year');
+const modalSketches = modal.querySelector('.modal-sketches');
 const modalMedia = modal.querySelector('.modal-media');
 const modalText = modal.querySelector('.modal-description');
 
 let viewerResize = null;
 
 function openProject(card) {
-    const { title, year, model, description } = card.dataset;
+    const { title, year, model, description, sketches } = card.dataset;
     let pendingViewer = null;
     const activeImg = card.querySelector('img');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
-    modalTitle.textContent = year ? `${title} (${year})` : title;
+    modalName.textContent = title;
+    modalYear.textContent = year ? `(${year})` : '';
+    modalSketches.hidden = !sketches;
+    if (sketches) {
+        const img = modalSketches.querySelector('img');
+        img.src = sketches;
+        img.alt = `Sketches for ${title}`;
+    }
     modalText.textContent = description || '';
     modalMedia.innerHTML = '';
     modalMedia.style.backgroundImage = '';
@@ -189,6 +198,7 @@ function openProject(card) {
     }
 
     modal.showModal();
+    modal.scrollTop = 0;
 
     // Add the 3D viewer only after the pop-up is open, so it knows its real size,
     // and re-fit the model whenever the box changes size (e.g. turning a phone)

@@ -95,7 +95,8 @@
                 Copy one <div class="sb-leaf"> … </div> block (the ones with an <article>) and change:
                   - data-title, data-year, data-description  → shown in the pop-up
                   - data-model (optional: path to a .glb file → 3D viewer in the pop-up)
-                  - data-theme="dark" (optional: black pop-up with white text)
+                  - data-theme="dark" (optional: black top band in the pop-up)
+                  - data-sketches (optional: image of sketches shown under the description)
                   - the <img> and the caption text
                 Pages appear in the same order as in this file. The script numbers them automatically.
             -->
@@ -121,7 +122,8 @@
                                 data-year="2025"
                                 data-model="models/tool-v2.glb"
                                 data-theme="dark"
-                                data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument.&#10;Material – Plaster. Dimensions – 24 × 16,5 × 16 cm. 3D model created with RealityScan, edited with Blender.">
+                                data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument.&#10;&#10;Material – Plaster.&#10;Dimensions – 24 × 16,5 × 16 cm.&#10;3D model created with RealityScan, edited with Blender."
+                                data-sketches="images/tool-sketches.svg">
                                 <img src="images/tool-1.png" alt="Tool — plaster hand sculpture">
                                 <p class="sb-caption"><span>Tool</span><span>2025</span></p>
                             </article>
@@ -186,15 +188,24 @@
 
     <!-- ============ PROJECT POP-UP ============ -->
     <dialog class="project-modal" id="project-modal" aria-labelledby="modal-title">
-        <div class="modal-inner container">
-            <div class="modal-top">
+        <!-- Top band: title + large view (3D model or image) -->
+        <div class="modal-hero">
+            <div class="modal-top container">
                 <button class="round-btn modal-close" aria-label="Back">
                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
-                <h2 id="modal-title" class="modal-title"></h2>
+                <h2 id="modal-title" class="modal-title"><span class="modal-name"></span> <span class="modal-year"></span></h2>
             </div>
             <div class="modal-media"></div>
+        </div>
+
+        <!-- White part: description + sketches -->
+        <div class="modal-body container">
             <p class="modal-description"></p>
+            <section class="modal-sketches" hidden>
+                <h3 class="modal-sketches-title">Sketches</h3>
+                <img alt="">
+            </section>
         </div>
     </dialog>
 
