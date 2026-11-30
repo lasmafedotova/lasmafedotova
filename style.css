@@ -251,12 +251,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     height: 100%;
     background: url('images/sketchbook/paper.webp') center / cover;
     border-radius: 0 6px 6px 0;
-    /* a few page edges peeking out = a thick sketchbook */
-    box-shadow:
-        2px 2px 0 #e6e2da,
-        4px 4px 0 #d9d4cb,
-        6px 6px 0 #2a2a2a,
-        0 18px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
 }
 
 /* One sheet: front (right-hand page) + back (left-hand page after turning) */
@@ -300,8 +295,23 @@ section[id] { scroll-margin-top: var(--header-h); }
     background: linear-gradient(to left, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 9%);
 }
 
-/* Cover: your photo outside, dark board inside */
-.sb-cover .sb-front { background-image: url('images/sketchbook/cover.webp'); }
+/* Cover: your full cover photo exactly as it is (with its own spiral),
+   positioned so the board lines up with the pages. Dark board inside. */
+.sb-cover .sb-front {
+    background: none;
+    overflow: visible;
+    border-radius: 0;
+}
+.sb-cover .sb-front::after { display: none; }      /* no spiral shadow on the cover */
+.sb-cover-photo {
+    position: absolute;
+    left: -10.43%;                                  /* = the spiral sticking out on the left */
+    top: -3.24%;
+    width: 111.9%;
+    height: 104.2%;
+    max-width: none;
+    pointer-events: none;
+}
 .sb-cover .sb-back {
     background: #8a8580 url('images/sketchbook/cover.webp') center / cover;
     background-blend-mode: multiply;      /* a darker version of the cover = inside of the board */
@@ -319,6 +329,15 @@ section[id] { scroll-margin-top: var(--header-h); }
     z-index: 999;
     pointer-events: none;
 }
+
+/* While the book is closed, show only your cover photo */
+.sb-spiral,
+.sb-backboard {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.sketchbook.is-open .sb-spiral,
+.sketchbook.is-open .sb-backboard { opacity: 1; }
 
 /* ---------- Artwork on a page ---------- */
 
@@ -478,13 +497,18 @@ section[id] { scroll-margin-top: var(--header-h); }
 .modal-title { font-size: clamp(1.1rem, 1.67vw, 2rem); }
 
 .modal-media {
+    position: relative;
     margin: clamp(1.5rem, 3vw, 3rem) auto;
     width: min(100%, 1100px);
-    aspect-ratio: 1;
-    max-height: 70vh;
+    height: min(62vh, 92vw);                 /* fixed height, so the 3D view always fits */
     border-radius: var(--radius);
     overflow: hidden;
     background: #000 center / 60% no-repeat;   /* image shown while the 3D model loads */
+}
+
+.modal-media model-viewer {
+    position: absolute;
+    inset: 0;
 }
 
 .modal-media model-viewer,

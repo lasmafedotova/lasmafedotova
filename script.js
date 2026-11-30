@@ -155,6 +155,8 @@ const modalTitle = modal.querySelector('.modal-title');
 const modalMedia = modal.querySelector('.modal-media');
 const modalText = modal.querySelector('.modal-description');
 
+let viewerResize = null;
+
 function openProject(card) {
     const { title, year, model, description } = card.dataset;
     let pendingViewer = null;
@@ -188,12 +190,23 @@ function openProject(card) {
 
     modal.showModal();
 
-    // Add the 3D viewer only after the pop-up is open, so it knows its real size
-    if (pendingViewer) modalMedia.appendChild(pendingViewer);
+    // Add the 3D viewer only after the pop-up is open, so it knows its real size,
+    // and re-fit the model whenever the box changes size (e.g. turning a phone)
+    if (pendingViewer) {
+        modalMedia.appendChild(pendingViewer);
+        const viewer = pendingViewer;
+        requestAnimationFrame(() => viewer.updateFraming?.());
+        viewerResize = new ResizeObserver(() => viewer.updateFraming?.());
+        viewerResize.observe(modalMedia);
+    }
 }
 
 modal.querySelector('.modal-close').addEventListener('click', () => modal.close());
-modal.addEventListener('close', () => { modalMedia.innerHTML = ''; });   // stops the 3D viewer
+modal.addEventListener('close', () => {
+    modalMedia.innerHTML = '';              // stops the 3D viewer
+    viewerResize?.disconnect();
+    viewerResize = null;
+});
 
 // ============================================
 // 3. "BLACK" MODE TOGGLE in the footer (remembered between visits)
