@@ -86,97 +86,88 @@
             </div>
         </section>
 
-        <!-- ============ WORKS ============ -->
+        <!-- ============ WORKS — SKETCHBOOK ============ -->
         <section class="works container" id="works">
             <h2 class="section-label">WORKS</h2>
 
-            <div class="tabs" role="tablist">
-                <button class="tab is-active" role="tab" aria-selected="true" data-tab="personal">PERSONAL PROJECTS</button>
-                <button class="tab" role="tab" aria-selected="false" data-tab="client">CLIENT WORK</button>
-            </div>
-
             <!--
-                HOW TO ADD A PROJECT:
-                Copy one <article class="card"> … </article> block and change:
-                  - data-title, data-year, data-description (shown in the pop-up)
-                  - data-model (optional: path to a .glb file → shows the 3D viewer in the pop-up)
+                HOW TO ADD AN ARTWORK (one artwork = one page):
+                Copy one <div class="sb-leaf"> … </div> block (the ones with an <article>) and change:
+                  - data-title, data-year, data-description  → shown in the pop-up
+                  - data-model (optional: path to a .glb file → 3D viewer in the pop-up)
                   - data-theme="dark" (optional: black pop-up with white text)
-                  - class "card--dark" (black background) or "card--light" (white background)
-                  - the <img> tags inside .slides (add more <img> lines for more slides)
-                  - the caption text at the bottom
+                  - the <img> and the caption text
+                Pages appear in the same order as in this file. The script numbers them automatically.
             -->
+            <div class="sketchbook-wrap">
+                <div class="sketchbook" id="sketchbook" aria-label="Sketchbook with artworks. Use the arrows to turn pages.">
 
-            <!-- PERSONAL PROJECTS -->
-            <div class="gallery is-active" data-panel="personal">
+                    <!-- Last page (seen when every page has been turned) -->
+                    <div class="sb-backboard" aria-hidden="true"></div>
 
-                <article class="card card--dark"
-                    data-title="Tool"
-                    data-year="2025"
-                    data-model="models/tool-v2.glb"
-                    data-theme="dark"
-                    data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument.&#10;Material – Plaster. Dimensions – 24 × 16,5 × 16 cm. 3D model created with RealityScan, edited with Blender.">
-                    <div class="card-media">
-                        <div class="slides">
-                            <img src="images/tool-1.png" alt="Plaster hand sculpture">
-                            <!-- <img src="images/tool-2.jpg" alt=""> -->
-                        </div>
+                    <!-- Cover -->
+                    <div class="sb-leaf sb-cover">
+                        <div class="sb-face sb-front"></div>
+                        <div class="sb-face sb-back"></div>
                     </div>
-                    <div class="card-caption"><span>Tool</span><span>2025</span></div>
-                </article>
 
-                <article class="card card--light"
-                    data-title="Latvian sayings"
-                    data-year="2024"
-                    data-description="">
-                    <div class="card-media">
-                        <div class="slides">
-                            <img src="images/latvian-sayings-1.png" alt="Line drawing of a herring in a fur coat">
+                    <!-- Page 1 -->
+                    <div class="sb-leaf">
+                        <div class="sb-face sb-front">
+                            <article class="artwork"
+                                data-title="Tool"
+                                data-year="2025"
+                                data-model="models/tool-v2.glb"
+                                data-theme="dark"
+                                data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument.&#10;Material – Plaster. Dimensions – 24 × 16,5 × 16 cm. 3D model created with RealityScan, edited with Blender.">
+                                <img src="images/tool-1.png" alt="Tool — plaster hand sculpture">
+                                <p class="sb-caption"><span>Tool</span><span>2025</span></p>
+                            </article>
                         </div>
+                        <div class="sb-face sb-back"></div>
                     </div>
-                    <div class="card-caption"><span>Latvian sayings</span><span>2024</span></div>
-                </article>
 
-                <article class="card card--dark"
-                    data-title="Precipitation amount deviation"
-                    data-year="2025"
-                    data-description="">
-                    <div class="card-media">
-                        <div class="slides">
-                            <img src="images/precipitation-1.png" alt="Turquoise data sculpture on black">
+                    <!-- Page 2 -->
+                    <div class="sb-leaf">
+                        <div class="sb-face sb-front">
+                            <article class="artwork"
+                                data-title="Latvian sayings"
+                                data-year="2024"
+                                data-description="">
+                                <img src="images/latvian-sayings-1.png" alt="Latvian sayings — line drawing of a herring in a fur coat">
+                                <p class="sb-caption"><span>Latvian sayings</span><span>2024</span></p>
+                            </article>
                         </div>
+                        <div class="sb-face sb-back"></div>
                     </div>
-                    <div class="card-caption"><span>Precipitation amount deviation</span><span>2025</span></div>
-                </article>
 
+                    <!-- Page 3 -->
+                    <div class="sb-leaf">
+                        <div class="sb-face sb-front">
+                            <article class="artwork"
+                                data-title="Precipitation amount deviation"
+                                data-year="2025"
+                                data-description="">
+                                <img src="images/precipitation-1.png" alt="Precipitation amount deviation — turquoise data sculpture">
+                                <p class="sb-caption"><span>Precipitation amount deviation</span><span>2025</span></p>
+                            </article>
+                        </div>
+                        <div class="sb-face sb-back"></div>
+                    </div>
+
+                    <!-- Spiral binding (drawn on top of everything) -->
+                    <div class="sb-spiral" aria-hidden="true"></div>
+                </div>
             </div>
 
-            <!-- CLIENT WORK -->
-            <div class="gallery" data-panel="client" hidden>
-
-                <article class="card card--light"
-                    data-title="Visual identity – Prokuratūrai 35"
-                    data-year="2025"
-                    data-description="">
-                    <div class="card-media">
-                        <div class="slides">
-                            <img src="images/prokuraturai-35-1.png" alt="Visual identity for Prokuratūrai 35">
-                        </div>
-                    </div>
-                    <div class="card-caption"><span>Visual identity – Prokuratūrai 35</span><span>2025</span></div>
-                </article>
-
-                <article class="card card--light"
-                    data-title="Oversee social media"
-                    data-year="2021"
-                    data-description="">
-                    <div class="card-media">
-                        <div class="slides">
-                            <img src="images/oversee-1.png" alt="Social media collage for Oversee">
-                        </div>
-                    </div>
-                    <div class="card-caption"><span>Oversee social media</span><span>2021</span></div>
-                </article>
-
+            <div class="sb-controls">
+                <button class="round-btn sb-prev" aria-label="Previous page">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <span class="sb-status" aria-live="polite">Open the sketchbook</span>
+                <button class="round-btn sb-next" aria-label="Next page">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
             </div>
         </section>
     </main>

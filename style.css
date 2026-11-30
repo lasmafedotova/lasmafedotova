@@ -19,9 +19,10 @@
 }
 
 /* Texts set in Lasmaportfolio (the rest of the site uses Bodoni Moda):
-   menu links, tabs, project titles, the "Black" label and the About sentence */
+   menu links, artwork titles, page counter, the "Black" label and the About sentence */
 .nav > a,
-.card-caption span:first-child,
+.sb-caption span:first-child,
+.sb-status,
 .theme-label {
     font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
     font-weight: 400;
@@ -206,72 +207,167 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 /* ============================================
-   WORKS
+   WORKS — SKETCHBOOK
+   A spiral sketchbook: the cover opens, then each page swings
+   over the spiral like a stiff sheet. One artwork per page.
    ============================================ */
 
 .works {
     padding-block: clamp(2.5rem, 5vw, 6rem) clamp(4rem, 7vw, 8rem);
 }
 
-.tabs {
-    display: flex;
-    gap: clamp(1.5rem, 4.5vw, 5.5rem);
-    margin-top: 1.25rem;
+.sketchbook-wrap {
+    margin-top: clamp(2rem, 4vw, 4.5rem);
+    padding-block: 1.5rem 2.5rem;          /* room for the shadow */
+    overflow: hidden;                      /* phones: hide the turned pages on the left */
 }
 
-.tab {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
-    font-weight: 400;
-    font-size: clamp(0.85rem, 1.25vw, 1.5rem);   /* 24px in Figma */
-    padding-bottom: 0.2em;
-    border-bottom: 2px solid transparent;
-    transition: border-color 0.2s, opacity 0.2s;
-}
+.sketchbook {
+    /* Size of ONE page. The open book is two pages wide.
+       813 / 618 = the proportions of your sketchbook photo. */
+    --page-w: min(42vw, 560px);
+    --page-h: calc(var(--page-w) * 618 / 813);
+    --turn: 0.9s;
 
-.tab:hover { opacity: 0.7; }
-.tab.is-active { border-color: currentColor; }
-
-.gallery {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(1rem, 1.7vw, 2rem);
-    margin-top: clamp(2rem, 3.5vw, 4rem);
-}
-
-.gallery[hidden] { display: none; }
-
-/* ---------- Project card ---------- */
-
-.card { cursor: pointer; }
-
-.card-media {
     position: relative;
-    aspect-ratio: 553 / 771;          /* card size in Figma */
-    border-radius: var(--radius);
+    width: calc(var(--page-w) * 2);
+    height: var(--page-h);
+    margin-left: calc(50% - var(--page-w));   /* open book centered */
+    perspective: calc(var(--page-w) * 5);
+    transform: translateX(calc(var(--page-w) * -0.5));   /* closed: the cover is centered */
+    transition: transform var(--turn) cubic-bezier(0.65, 0, 0.35, 1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sketchbook.is-open { transform: translateX(0); }
+
+/* The page lying underneath everything on the right */
+.sb-backboard {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: url('images/sketchbook/paper.webp') center / cover;
+    border-radius: 0 6px 6px 0;
+    /* a few page edges peeking out = a thick sketchbook */
+    box-shadow:
+        2px 2px 0 #e6e2da,
+        4px 4px 0 #d9d4cb,
+        6px 6px 0 #2a2a2a,
+        0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* One sheet: front (right-hand page) + back (left-hand page after turning) */
+.sb-leaf {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;         /* turns around the spiral */
+    transform-style: preserve-3d;
+    transition: transform var(--turn) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.sb-leaf.is-turned { transform: rotateY(-180deg); }
+
+.sb-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: url('images/sketchbook/paper.webp') center / cover;
+    border-radius: 0 6px 6px 0;
     overflow: hidden;
+}
+
+.sb-back {
+    transform: rotateY(180deg);
+    border-radius: 6px 0 0 6px;
+}
+
+/* soft shadow along the spiral, like a real page curving into the binding */
+.sb-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 9%);
+}
+.sb-back::after {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 9%);
+}
+
+/* Cover: your photo outside, dark board inside */
+.sb-cover .sb-front { background-image: url('images/sketchbook/cover.webp'); }
+.sb-cover .sb-back {
+    background: #8a8580 url('images/sketchbook/cover.webp') center / cover;
+    background-blend-mode: multiply;      /* a darker version of the cover = inside of the board */
+}
+
+/* Spiral on top of everything, centered on the fold */
+.sb-spiral {
+    position: absolute;
+    left: 50%;
+    top: -2.5%;
+    height: 105%;
+    aspect-ratio: 96 / 652;               /* proportions of the spiral image */
+    transform: translateX(-71%);          /* rings left of the fold, punched paper edge right of it */
+    background: url('images/sketchbook/spiral.webp') center / 100% 100% no-repeat;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* ---------- Artwork on a page ---------- */
+
+.artwork {
+    position: absolute;
+    inset: 8% 9% 6% 13%;                   /* margin on the paper; a bit more next to the spiral */
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}
+
+.artwork img {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;              /* the picture looks printed on the paper */
+    cursor: zoom-in;
     transition: transform 0.3s ease;
 }
 
-.card:hover .card-media { transform: translateY(-4px); }
+.artwork img:hover { transform: scale(1.02); }
 
-.card--dark  .card-media { background: var(--card-dark); }
-.card--light .card-media { background: var(--card-light); }
-
-
-.slides { position: absolute; inset: 0; }
-
-.slides img {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 70%;
-    height: 70%;
-    object-fit: contain;
-    opacity: 0;
-    transition: opacity 0.4s ease;
+.sb-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: clamp(0.7rem, 0.95vw, 1.1rem);
 }
 
-.slides img.is-active { opacity: 1; }
+/* ---------- Arrows and page counter ---------- */
+
+.sb-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+}
+
+.sb-controls .round-btn { background: #f2f2f2; color: var(--blue); }
+.sb-controls .round-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+.sb-status {
+    min-width: 11em;
+    text-align: center;
+    font-size: clamp(0.85rem, 1.1vw, 1.25rem);
+}
 
 /* Arrow buttons (also used for "Back" in the pop-up) */
 .round-btn {
@@ -285,52 +381,15 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .round-btn:hover { transform: scale(1.08); }
 
-.slide-btn {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-}
-
-.slide-btn.prev { left: 6%; }
-.slide-btn.next { right: 6%; }
-
-.card--dark  .round-btn { background: #2b2b2b; color: #fff; }
-.card--light .round-btn { background: #f2f2f2; color: #111; }
-
-/* Dots under the slides */
-.dots {
-    position: absolute;
-    left: 50%;
-    bottom: 4%;
-    translate: -50% 0;
-    display: flex;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 999px;
-}
-
-.card--dark  .dots { background: #2b2b2b; }
-.card--light .dots { background: #f2f2f2; }
-
-.dots span {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.35;
-}
-
-.card--dark  .dots span { color: #fff; }
-.card--light .dots span { color: #111; }
-.dots span.is-active { opacity: 1; }
-
-.card-caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    margin-top: 0.9rem;
-    font-size: clamp(0.75rem, 1.05vw, 1.25rem);   /* 20px in Figma */
+/* Phones: one page at a time. The page you turn swings away to the left. */
+@media (max-width: 700px) {
+    .sketchbook,
+    .sketchbook.is-open {
+        --page-w: 80vw;
+        /* show only the right-hand page, nudged right so the spiral rings stay visible */
+        transform: translateX(calc(var(--page-w) * -0.5 + 3.5vw));
+    }
+    .sb-caption { font-size: 0.8rem; }
 }
 
 /* ============================================
@@ -450,16 +509,11 @@ section[id] { scroll-margin-top: var(--header-h); }
    RESPONSIVE
    ============================================ */
 
-@media (max-width: 1000px) {
-    .gallery { grid-template-columns: repeat(2, 1fr); }
-}
-
 @media (max-width: 700px) {
     .site-header { padding-block: 1.5rem; }
     .nav { gap: 1.25rem; }
     .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .br-desktop { display: none; }   /* let the text wrap naturally on phones */
-    .gallery { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

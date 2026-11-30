@@ -43,66 +43,94 @@ if (!reduceMotion && frames.length > 1) {
 }
 
 // ============================================
-// 1. TABS — Personal projects / Client work
+// 1. SKETCHBOOK — turn pages with the arrows, by clicking the
+//    right/left page, with the keyboard (← →) or by swiping on a phone.
+//    Clicking the artwork on the open page opens the pop-up.
 // ============================================
-document.querySelectorAll('.tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((t) => {
-            t.classList.toggle('is-active', t === tab);
-            t.setAttribute('aria-selected', t === tab);
-        });
-        document.querySelectorAll('.gallery').forEach((panel) => {
-            panel.hidden = panel.dataset.panel !== tab.dataset.tab;
-        });
+const book = document.getElementById('sketchbook');
+const leaves = [...book.querySelectorAll('.sb-leaf')];      // [cover, page 1, page 2, …]
+const prevBtn = document.querySelector('.sb-prev');
+const nextBtn = document.querySelector('.sb-next');
+const status = document.querySelector('.sb-status');
+const lastPage = leaves.length - 1;
+let turned = 0;            // how many sheets have been turned (0 = closed)
+
+function renderBook(animating) {
+    leaves.forEach((leaf, i) => {
+        const isTurned = i < turned;
+        leaf.classList.toggle('is-turned', isTurned);
+        // stacking: the sheet on top of each pile must be drawn in front
+        leaf.style.zIndex = leaf === animating ? 100 : (isTurned ? i + 1 : leaves.length - i);
+        leaf.setAttribute('aria-hidden', i === turned ? 'false' : 'true');
     });
-});
+    book.classList.toggle('is-open', turned > 0);
+    prevBtn.disabled = turned === 0;
+    nextBtn.disabled = turned >= lastPage;
+    status.textContent = turned === 0 ? 'Open the sketchbook' : `${turned} / ${lastPage}`;
+}
 
-// ============================================
-// 2. IMAGE SLIDERS inside each card
-//    Arrows + dots are added automatically when a card has 2+ images.
-// ============================================
-const arrow = (dir) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-    <path d="${dir === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
-document.querySelectorAll('.card').forEach((card) => {
-    const media = card.querySelector('.card-media');
-    const images = [...card.querySelectorAll('.slides img')];
-    let current = 0;
-    images[0]?.classList.add('is-active');
-
-    if (images.length < 2) return;
-
-    media.insertAdjacentHTML('beforeend', `
-        <button class="round-btn slide-btn prev" aria-label="Previous image">${arrow('prev')}</button>
-        <button class="round-btn slide-btn next" aria-label="Next image">${arrow('next')}</button>
-        <div class="dots">${images.map(() => '<span></span>').join('')}</div>`);
-
-    const dots = [...media.querySelectorAll('.dots span')];
-
-    const show = (i) => {
-        current = (i + images.length) % images.length;
-        images.forEach((img, n) => img.classList.toggle('is-active', n === current));
-        dots.forEach((d, n) => d.classList.toggle('is-active', n === current));
+function turnTo(n) {
+    n = Math.max(0, Math.min(lastPage, n));
+    if (n === turned) return;
+    const moving = leaves[n > turned ? turned : turned - 1];   // the sheet that swings over
+    turned = n;
+    renderBook(moving);
+    const done = (e) => {
+        if (e.target !== moving || e.propertyName !== 'transform') return;   // ignore hover effects inside
+        moving.removeEventListener('transitionend', done);
+        renderBook();
     };
-    show(0);
+    moving.addEventListener('transitionend', done);
+}
 
-    media.querySelector('.prev').addEventListener('click', (e) => { e.stopPropagation(); show(current - 1); });
-    media.querySelector('.next').addEventListener('click', (e) => { e.stopPropagation(); show(current + 1); });
+const nextPage = () => turnTo(turned + 1);
+const prevPage = () => turnTo(turned - 1);
 
-    // Swipe on phones / tablets
-    let startX = null;
-    media.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
-    media.addEventListener('touchend', (e) => {
-        if (startX === null) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) { card.dataset.swiped = '1'; show(current + (dx < 0 ? 1 : -1)); }
-        startX = null;
-    });
+prevBtn.addEventListener('click', prevPage);
+nextBtn.addEventListener('click', nextPage);
+
+// Click: the artwork opens the pop-up; anywhere else on the right turns forward, on the left turns back
+let ignoreClick = false;
+book.addEventListener('click', (e) => {
+    if (ignoreClick) { ignoreClick = false; return; }
+    const art = e.target.closest('.artwork');
+    if (art && e.target.tagName === 'IMG' && art.closest('.sb-leaf') === leaves[turned]) {
+        openProject(art);
+        return;
+    }
+    const r = book.getBoundingClientRect();
+    if (e.clientX > r.left + r.width / 2) nextPage(); else prevPage();
 });
 
+// Swipe on phones / tablets
+let touchX = null, touchY = null;
+book.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+book.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        ignoreClick = true;                 // a swipe shouldn't also count as a click
+        dx < 0 ? nextPage() : prevPage();
+    }
+    touchX = null;
+});
+
+// Keyboard arrows, while the sketchbook is on screen
+let bookVisible = false;
+new IntersectionObserver(([entry]) => { bookVisible = entry.isIntersecting; }, { threshold: 0.4 }).observe(book);
+document.addEventListener('keydown', (e) => {
+    if (!bookVisible || document.getElementById('project-modal').open) return;
+    if (e.key === 'ArrowRight') nextPage();
+    if (e.key === 'ArrowLeft') prevPage();
+});
+
+renderBook();
+
+
 // ============================================
-// 3. PROJECT POP-UP — opens when a card is clicked
-//    If the card has data-model="models/xxx.glb", the pop-up shows the 3D viewer.
+// 2. PROJECT POP-UP — opens when an artwork in the sketchbook is clicked
+//    If the artwork has data-model="models/xxx.glb", the pop-up shows the 3D viewer.
 // ============================================
 // 3D model lighting. Tweak these numbers to taste:
 //   environment-image: 'legacy' = light from the front, more shading; 'neutral' = even, flatter light
@@ -127,56 +155,48 @@ const modalTitle = modal.querySelector('.modal-title');
 const modalMedia = modal.querySelector('.modal-media');
 const modalText = modal.querySelector('.modal-description');
 
-document.querySelectorAll('.card').forEach((card) => {
-    card.addEventListener('click', () => {
-        if (card.dataset.swiped) { delete card.dataset.swiped; return; }  // a swipe isn't a click
+function openProject(card) {
+    const { title, year, model, description } = card.dataset;
+    let pendingViewer = null;
+    const activeImg = card.querySelector('img');
 
-        const { title, year, model, description } = card.dataset;
-        let pendingViewer = null;
-        const activeImg = card.querySelector('.slides img.is-active') || card.querySelector('.slides img');
+    modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
+    modalTitle.textContent = year ? `${title} (${year})` : title;
+    modalText.textContent = description || '';
+    modalMedia.innerHTML = '';
+    modalMedia.style.backgroundImage = '';
 
-        modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
-        modalTitle.textContent = year ? `${title} (${year})` : title;
-        modalText.textContent = description || '';
-        modalMedia.innerHTML = '';
-        modalMedia.style.backgroundImage = '';
+    if (model) {
+        // Show the artwork image until the 3D model has loaded
+        if (activeImg) modalMedia.style.backgroundImage = `url("${activeImg.getAttribute('src')}")`;
+        const viewer = document.createElement('model-viewer');
+        viewer.setAttribute('src', model);
+        viewer.setAttribute('alt', `3D model: ${title}`);
+        viewer.setAttribute('camera-controls', '');
+        viewer.setAttribute('touch-action', 'pan-y');
+        viewer.setAttribute('auto-rotate', '');
+        // Look of the 3D model — adjust in VIEWER_LOOK above
+        Object.entries(VIEWER_LOOK).forEach(([k, v]) => viewer.setAttribute(k, v));
+        viewer.addEventListener('load', () => {
+            modalMedia.style.backgroundImage = 'none';
+            viewer.updateFraming?.();   // re-center now that the model and pop-up size are known
+        });
+        pendingViewer = viewer;
+    } else if (activeImg) {
+        modalMedia.appendChild(activeImg.cloneNode());
+    }
 
-        if (model) {
-            // Show the card image until the 3D model has loaded
-            if (activeImg) modalMedia.style.backgroundImage = `url("${activeImg.getAttribute('src')}")`;
-            const viewer = document.createElement('model-viewer');
-            viewer.setAttribute('src', model);
-            viewer.setAttribute('alt', `3D model: ${title}`);
-            viewer.setAttribute('camera-controls', '');
-            viewer.setAttribute('touch-action', 'pan-y');
-            viewer.setAttribute('auto-rotate', '');
-            // Look of the 3D model — adjust in VIEWER_LOOK above
-            Object.entries(VIEWER_LOOK).forEach(([k, v]) => viewer.setAttribute(k, v));
-            viewer.addEventListener('load', () => {
-                modalMedia.style.backgroundImage = 'none';
-                viewer.updateFraming?.();   // re-center now that the model and pop-up size are known
-            });
-            pendingViewer = viewer;
-        } else if (activeImg) {
-            modalMedia.appendChild(activeImg.cloneNode());
-            modalMedia.firstChild.classList.remove('is-active');
-        }
+    modal.showModal();
 
-        modal.showModal();
-
-        // Add the 3D viewer only after the pop-up is open, so it knows its real size
-        if (pendingViewer) {
-            modalMedia.appendChild(pendingViewer);
-            pendingViewer = null;
-        }
-    });
-});
+    // Add the 3D viewer only after the pop-up is open, so it knows its real size
+    if (pendingViewer) modalMedia.appendChild(pendingViewer);
+}
 
 modal.querySelector('.modal-close').addEventListener('click', () => modal.close());
 modal.addEventListener('close', () => { modalMedia.innerHTML = ''; });   // stops the 3D viewer
 
 // ============================================
-// 4. "BLACK" MODE TOGGLE in the footer (remembered between visits)
+// 3. "BLACK" MODE TOGGLE in the footer (remembered between visits)
 // ============================================
 const themeSwitch = document.getElementById('theme-switch');
 
