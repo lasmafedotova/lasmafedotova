@@ -182,6 +182,7 @@ function openProject(card) {
     modalSketches.hidden = !sketches;
     if (sketches) {
         const img = modalSketches.querySelector('img');
+        img.onload = fitGrid;
         img.src = sketches;
         img.alt = `Sketches for ${title}`;
     }
@@ -211,6 +212,7 @@ function openProject(card) {
 
     modal.showModal();
     modal.scrollTop = 0;
+    fitGrid();
 
     // Add the 3D viewer only after the pop-up is open, so it knows its real size,
     // and re-fit the model whenever the box changes size (e.g. turning a phone)
@@ -222,6 +224,22 @@ function openProject(card) {
         viewerResize.observe(modalMedia);
     }
 }
+
+// ---------- Grid behind the sketches ----------
+// The grid squares scale with the page width (the SVG is 19.5 squares wide).
+// The section height is rounded up to whole squares, so the grid always ends on
+// a full line right before the Process section — on any screen size.
+const GRID_SQUARE = 101.23 / 1975.21;    // one square, as a share of the width (from grid.svg)
+
+function fitGrid() {
+    if (modalSketches.hidden) return;
+    modalSketches.style.height = 'auto';
+    const square = modalSketches.clientWidth * GRID_SQUARE;
+    const rows = Math.ceil(modalSketches.offsetHeight / square - 0.01);
+    modalSketches.style.height = `${rows * square}px`;
+}
+
+new ResizeObserver(() => { if (modal.open) fitGrid(); }).observe(modal);
 
 // ---------- Process photos: sliding strip ----------
 let processPhotos = [];
