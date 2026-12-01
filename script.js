@@ -151,22 +151,34 @@ const VIEWER_LOOK = {
 };
 
 const modal = document.getElementById('project-modal');
-const modalName = modal.querySelector('.modal-name');
-const modalYear = modal.querySelector('.modal-year');
+const modalTitle = modal.querySelector('.modal-title');
 const modalSketches = modal.querySelector('.modal-sketches');
+const modalProcess = modal.querySelector('.modal-process');
+const processTrack = modal.querySelector('.process-track');
 const modalMedia = modal.querySelector('.modal-media');
 const modalText = modal.querySelector('.modal-description');
 
 let viewerResize = null;
 
 function openProject(card) {
-    const { title, year, model, description, sketches } = card.dataset;
+    const { title, year, model, description, sketches, titleSvg, process } = card.dataset;
     let pendingViewer = null;
     const activeImg = card.querySelector('img');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
-    modalName.textContent = title;
-    modalYear.textContent = year ? `(${year})` : '';
+    // Title: your SVG lettering if the artwork has one, otherwise plain text
+    const titleText = year ? `${title} (${year})` : title;
+    modalTitle.classList.toggle('svg-title', !!titleSvg);
+    if (titleSvg) {
+        modalTitle.style.setProperty('--src', `url("${titleSvg}")`);
+        modalTitle.innerHTML = `<span class="sr-only">${titleText}</span>`;
+    } else {
+        modalTitle.style.removeProperty('--src');
+        modalTitle.textContent = titleText;
+    }
+
+    buildProcess(process, title);
+
     modalSketches.hidden = !sketches;
     if (sketches) {
         const img = modalSketches.querySelector('img');
@@ -210,6 +222,68 @@ function openProject(card) {
         viewerResize.observe(modalMedia);
     }
 }
+
+// ---------- Process photos: sliding strip ----------
+let processPhotos = [];
+
+function buildProcess(list, title) {
+    processPhotos = (list || '').split(',').map((s) => s.trim()).filter(Boolean);
+    modalProcess.hidden = processPhotos.length === 0;
+    processTrack.innerHTML = '';
+    if (!processPhotos.length) return;
+
+    // The photos are added twice so the strip can loop without a gap
+    [...processPhotos, ...processPhotos].forEach((src, i) => {
+        const n = i % processPhotos.length;
+        const btn = document.createElement('button');
+        btn.className = 'process-item';
+        btn.setAttribute('aria-label', `Open process photo ${n + 1} of ${processPhotos.length}`);
+        if (i >= processPhotos.length) { btn.tabIndex = -1; btn.setAttribute('aria-hidden', 'true'); }
+        btn.innerHTML = `<img src="${src.replace(/\.webp$/, '-sm.webp')}" alt="${title} — process ${n + 1}" loading="lazy">`;
+        btn.addEventListener('click', () => openLightbox(n));
+        processTrack.appendChild(btn);
+    });
+
+    // Speed: about 7 seconds per photo (change 7 to make it faster/slower)
+    processTrack.style.setProperty('--duration', `${processPhotos.length * 7}s`);
+}
+
+// ---------- Photo viewer ----------
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = lightbox.querySelector('.lightbox-img');
+const lightboxCount = lightbox.querySelector('.lightbox-count');
+let lightboxIndex = 0;
+
+function showPhoto(i) {
+    lightboxIndex = (i + processPhotos.length) % processPhotos.length;
+    lightboxImg.src = processPhotos[lightboxIndex];
+    lightboxImg.alt = `Process photo ${lightboxIndex + 1}`;
+    lightboxCount.textContent = `${lightboxIndex + 1} / ${processPhotos.length}`;
+}
+
+function openLightbox(i) {
+    showPhoto(i);
+    lightbox.showModal();
+}
+
+lightbox.querySelector('.lightbox-prev').addEventListener('click', () => showPhoto(lightboxIndex - 1));
+lightbox.querySelector('.lightbox-next').addEventListener('click', () => showPhoto(lightboxIndex + 1));
+lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+// click on the dark area around the photo closes it
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+lightbox.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') showPhoto(lightboxIndex + 1);
+    if (e.key === 'ArrowLeft') showPhoto(lightboxIndex - 1);
+});
+// swipe on phones
+let lbX = null;
+lightbox.addEventListener('touchstart', (e) => { lbX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener('touchend', (e) => {
+    if (lbX === null) return;
+    const dx = e.changedTouches[0].clientX - lbX;
+    if (Math.abs(dx) > 40) showPhoto(lightboxIndex + (dx < 0 ? 1 : -1));
+    lbX = null;
+});
 
 modal.querySelector('.modal-close').addEventListener('click', () => modal.close());
 modal.addEventListener('close', () => {

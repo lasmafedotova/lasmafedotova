@@ -496,11 +496,6 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .modal-title { font-size: clamp(1.3rem, 2vw, 2.4rem); }
 
-/* "Tool" in Lasmaportfolio; the year stays in Bodoni Moda (the font has no digits) */
-.modal-name {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
-    font-weight: 400;
-}
 
 .modal-media {
     position: relative;
@@ -543,19 +538,140 @@ section[id] { scroll-margin-top: var(--header-h); }
     white-space: pre-line;                 /* keeps the line breaks from the text */
 }
 
-.modal-sketches { margin-top: clamp(4rem, 8vw, 8rem); }
+/* ---------- SVG lettering (Tool (2025), Sketches, Process) ----------
+   The SVG is used as a stencil, so its colour comes from the text colour:
+   white on black/blue, black on white. --src is the SVG file,
+   --ratio its width / height (from the SVG's viewBox). */
+.svg-title {
+    display: block;
+    height: var(--h, 2rem);
+    aspect-ratio: var(--ratio, 4);
+    background-color: currentColor;
+    -webkit-mask: var(--src) no-repeat center / contain;
+    mask: var(--src) no-repeat center / contain;
+}
 
-.modal-sketches-title {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
-    font-weight: 400;
-    font-size: clamp(1.6rem, 2.6vw, 3rem);
-    margin-bottom: clamp(2rem, 4vw, 4rem);
+.modal-title.svg-title { --ratio: 221.09 / 39.96; --h: clamp(1.4rem, 2.3vw, 2.6rem); }
+.svg-title--sketches   { --ratio: 169.59 / 39.72; --h: clamp(2rem, 3.4vw, 3.8rem); margin-inline: auto; }
+.svg-title--process    { --ratio: 180.1 / 51.33; --h: clamp(2.4rem, 4vw, 4.6rem); margin-inline: auto; }
+
+/* text hidden visually but read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Sketches on the blue grid ---------- */
+
+.modal-sketches {
+    background: #fff url('images/grid.svg') top center / 100% auto repeat-y;
+    color: #000;
+    padding: clamp(3rem, 6vw, 6rem) var(--pad) clamp(3rem, 6vw, 6rem);
+    text-align: center;
 }
 
 .modal-sketches img {
-    width: min(100%, 900px);
+    width: min(100%, 980px);
     height: auto;
-    margin-inline: auto;
+    margin: clamp(1.5rem, 3vw, 3rem) auto 0;
+}
+
+/* ---------- Process: blue band with sliding photos ---------- */
+
+.modal-process {
+    background: var(--blue);
+    color: #fff;
+    padding-block: clamp(3rem, 6vw, 6rem) clamp(5rem, 10vw, 10rem);
+}
+
+.process-strip {
+    margin-top: clamp(2rem, 4vw, 4rem);
+    overflow: hidden;
+}
+
+.process-track {
+    display: flex;
+    gap: clamp(0.75rem, 1.5vw, 1.5rem);
+    width: max-content;
+    animation: process-slide var(--duration, 60s) linear infinite;
+}
+
+/* stop sliding while the mouse is over a photo or a photo has keyboard focus */
+.process-strip:hover .process-track,
+.process-strip:focus-within .process-track { animation-play-state: paused; }
+
+@keyframes process-slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }     /* the photos are listed twice, so this loops seamlessly */
+}
+
+.process-item {
+    flex: none;
+    padding: 0;
+    cursor: zoom-in;
+}
+
+.process-item img {
+    height: clamp(240px, 36vw, 560px);
+    width: auto;
+    transition: transform 0.3s ease;
+}
+
+.process-item:hover img { transform: scale(1.03); }
+
+/* Visitors who turned off animations: no sliding, swipe/scroll sideways instead */
+@media (prefers-reduced-motion: reduce) {
+    .process-strip { overflow-x: auto; }
+    .process-track { animation: none; }
+}
+
+/* ---------- Photo viewer ---------- */
+
+.lightbox {
+    border: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    background: rgba(0, 0, 0, 0.97);
+    color: #fff;
+    display: none;
+    place-items: center;
+}
+
+.lightbox[open] { display: grid; }
+.lightbox::backdrop { background: transparent; }
+
+.lightbox-img {
+    max-width: 88vw;
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.lightbox .round-btn {
+    position: absolute;
+    background: #2b2b2b;
+    color: #fff;
+    width: clamp(36px, 3vw, 48px);
+}
+
+.lightbox-close { top: 1.25rem; right: 1.25rem; }
+.lightbox-prev  { left: 1.25rem; top: 50%; translate: 0 -50%; }
+.lightbox-next  { right: 1.25rem; top: 50%; translate: 0 -50%; }
+
+.lightbox-count {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.95rem;
 }
 
 /* ============================================
