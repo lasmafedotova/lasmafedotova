@@ -11,6 +11,14 @@
 }
 
 @font-face {
+    font-family: 'Helvetica Neue Web';
+    src: url('fonts/HelveticaNeue-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
     font-family: 'Lasmaportfolio';
     src: url('fonts/Lasmaportfolio-Regular.woff') format('woff');
     font-weight: 400;
@@ -389,8 +397,10 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 /* Arrow buttons (also used for "Back" in the pop-up) */
 .round-btn {
-    width: clamp(32px, 2.6vw, 44px);
-    aspect-ratio: 1;
+    --size: clamp(32px, 2.6vw, 44px);
+    width: var(--size);
+    height: var(--size);                 /* fixed height too, so the icon always stays a circle */
+    flex: none;
     border-radius: 50%;
     padding: 0;
     display: grid;
@@ -536,8 +546,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 .modal-description {
-    /* Helvetica Neue on Apple devices; Helvetica / Arial elsewhere */
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    /* your Helvetica Neue file (fonts/); missing characters such as × come from the next font */
+    font-family: 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-weight: 400;
     max-width: 34em;
     margin-inline: auto;
@@ -593,17 +603,19 @@ section[id] { scroll-margin-top: var(--header-h); }
 .modal-process {
     background: var(--blue);
     color: #fff;
-    padding-block: max(1.25rem, calc(clamp(3rem, 6vw, 6rem) - 50px)) clamp(5rem, 10vw, 10rem);
+    min-height: 100svh;                   /* the Process section fills one screen */
+    padding-top: 6svh;
+    padding-bottom: 7svh;
 }
 
 .process-strip {
-    margin-top: clamp(2rem, 4vw, 4rem);
+    margin-top: 6svh;
     overflow: hidden;
 }
 
 .process-track {
     display: flex;
-    gap: clamp(0.75rem, 1.5vw, 1.5rem);
+    gap: clamp(0.75rem, 1.3vw, 1.6rem);
     width: max-content;
     animation: process-slide var(--duration, 60s) linear infinite;
 }
@@ -624,7 +636,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 .process-item img {
-    height: clamp(240px, 36vw, 560px);
+    height: min(66svh, 52vw, 900px);       /* large photos: about two thirds of the screen height */
     width: auto;
     transition: transform 0.3s ease;
 }
@@ -632,6 +644,12 @@ section[id] { scroll-margin-top: var(--header-h); }
 .process-item:hover img { transform: scale(1.03); }
 
 /* Visitors who turned off animations: no sliding, swipe/scroll sideways instead */
+/* portrait screens (phones): photos sized by the screen width instead */
+@media (max-aspect-ratio: 1/1) {
+    .modal-process { min-height: 0; }
+    .process-item img { height: min(60svh, 90vw); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .process-strip { overflow-x: auto; }
     .process-track { animation: none; }
@@ -665,7 +683,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .lightbox .round-btn {
     position: absolute;
-    width: clamp(40px, 3.4vw, 52px);
+    --size: clamp(40px, 3.4vw, 52px);
 }
 
 .lightbox-close { top: 1.25rem; right: 1.25rem; }
@@ -673,11 +691,13 @@ section[id] { scroll-margin-top: var(--header-h); }
 .lightbox-next  { right: 1.25rem; top: 50%; translate: 0 -50%; }
 
 .lightbox-count {
+    font-family: 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
     position: absolute;
     bottom: 1.25rem;
     left: 50%;
     translate: -50% 0;
-    font-size: 0.95rem;
+    font-size: clamp(1rem, 1.2vw, 1.3rem);
 }
 
 /* ============================================
