@@ -231,14 +231,21 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .about-facts { list-style: none; margin-top: 1.25em; display: grid; gap: 0.5em; }
 .about-facts li { display: grid; grid-template-columns: 3.3em 1fr; align-items: center; }
-.about-icon { display: block; height: 2em; width: auto; max-width: 2.1em; }
+/* Icon width = its width in the design at 1920px (set as --w in index.html), scaled with the text */
+.about-icon { display: block; width: calc(var(--w) / 25 * 1em); height: auto; }
 
 .about-heading {
-    font-family: 'Lasmaportfolio', 'Geist', sans-serif;
-    font-weight: 400;
-    font-size: clamp(1.75rem, 2.53vw, 3.05rem);
-    line-height: 1.1;
+    line-height: 0;
     margin-top: clamp(2.25rem, 3vw, 3.6rem);
+}
+
+/* Handwritten headings (drawings). --w in index.html = width in px in the 1920px design;
+   --u = how many screen pixels one design pixel becomes (smaller on small screens). */
+.about-heading-img {
+    --u: clamp(0.62px, 0.05208vw, 1px);
+    display: block;
+    width: calc(var(--w) * var(--u));
+    height: auto;
 }
 
 .about-body { margin-top: 0.9em; max-width: 34em; }
@@ -249,7 +256,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     display: flex;
     flex-wrap: wrap;
     gap: 1.3em 1.6em;
-    margin-top: 1.4em;
+    margin-top: 1.3em;
     max-width: 30em;   /* wraps after "Contemporary art", like the design */
 }
 .about-pills li {
