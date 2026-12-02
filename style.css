@@ -101,7 +101,7 @@ img { display: block; max-width: 100%; }
     justify-content: space-between;
     align-items: center;
     padding-block: 1.75rem;
-    font-size: clamp(0.8rem, 1.05vw, 1.25rem);  /* 20px in Figma */
+    font-size: clamp(0.9rem, 1.2vw, 1.45rem);   /* menu text, ≈23px at 1920px */
     background: rgba(255, 255, 255, 0.6);
     -webkit-backdrop-filter: blur(16px);         /* Safari */
     backdrop-filter: blur(16px);
@@ -113,7 +113,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .logo { display: block; line-height: 0; transition: opacity 0.2s; }
 .logo:hover { opacity: 0.6; }
-.logo-img { display: block; height: clamp(1.9rem, 2.9vw, 3.5rem); width: auto; aspect-ratio: 880.72 / 482.08; }
+.logo-img { display: block; height: clamp(1.7rem, 2.5vw, 3rem); width: auto; aspect-ratio: 880.72 / 482.08; }
 
 .nav {
     display: flex;
@@ -124,8 +124,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 .nav a { transition: opacity 0.2s; }
 .nav a:hover { opacity: 0.6; }
 
-.social { display: flex; gap: 0.9rem; }
-.social svg { display: block; width: clamp(16px, 1.15vw, 22px); height: auto; }
+.social { display: flex; gap: 1.05rem; }
+.social svg { display: block; width: clamp(18px, 1.32vw, 25px); height: auto; }
 
 /* ============================================
    HERO
@@ -537,7 +537,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 .theme-toggle input:focus-visible + .switch { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Logo in the footer (white — it takes the footer's text color) */
-.footer-logo { display: block; width: clamp(7rem, 13vw, 15rem); height: auto; aspect-ratio: 880.72 / 482.08; }
+.footer-logo { display: block; width: clamp(6rem, 11.2vw, 13rem); height: auto; aspect-ratio: 880.72 / 482.08; }
 
 /* ============================================
    PROJECT POP-UP
