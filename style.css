@@ -108,7 +108,9 @@ img { display: block; max-width: 100%; }
 /* Menu links (#about, #works) stop below the header instead of under it */
 section[id] { scroll-margin-top: var(--header-h); }
 
-.logo { letter-spacing: 0.01em; }
+.logo { display: block; line-height: 0; transition: opacity 0.2s; }
+.logo:hover { opacity: 0.6; }
+.logo-img { display: block; height: clamp(1.9rem, 2.9vw, 3.5rem); width: auto; aspect-ratio: 880.72 / 482.08; }
 
 .nav {
     display: flex;
@@ -479,7 +481,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 .theme-toggle input:checked + .switch::after { left: 1.85em; background: #ffffff; }
 .theme-toggle input:focus-visible + .switch { outline: 2px solid #fff; outline-offset: 3px; }
 
-.copyright { font-size: clamp(1rem, 1.67vw, 2rem); }
+/* Logo in the footer (white — it takes the footer's text color) */
+.footer-logo { display: block; width: clamp(7rem, 13vw, 15rem); height: auto; aspect-ratio: 880.72 / 482.08; }
 
 /* ============================================
    PROJECT POP-UP
