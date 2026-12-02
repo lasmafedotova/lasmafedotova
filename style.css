@@ -3,14 +3,6 @@
    ============================================ */
 
 @font-face {
-    font-family: 'Bodoni Moda';
-    src: url('fonts/BodoniModa-Bold.woff') format('woff');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
     font-family: 'Helvetica Neue Web';
     src: url('fonts/HelveticaNeue-Regular.woff') format('woff');
     font-weight: 400;
@@ -20,7 +12,7 @@
 
 @font-face {
     font-family: 'Geist';
-    src: url('fonts/Geist-Regular.woff2') format('woff2');
+    src: url('fonts/Geist-Regular.woff') format('woff');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -34,13 +26,13 @@
     font-display: swap;
 }
 
-/* Texts set in Lasmaportfolio (the rest of the site uses Bodoni Moda):
+/* Texts set in Lasmaportfolio (the rest of the site uses Geist):
    menu links, artwork titles, page counter, the "Black" label and the About sentence */
 .nav > a,
 .sb-caption span:first-child,
 .sb-status,
 .theme-label {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
+    font-family: 'Lasmaportfolio', 'Geist', sans-serif;
     font-weight: 400;
 }
 
@@ -74,12 +66,15 @@ body.dark {
 html { scroll-behavior: smooth; }
 
 body {
-    font-family: 'Bodoni Moda', 'Didot', 'Times New Roman', serif;
-    font-weight: 700;
+    font-family: 'Geist', 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
     color: var(--text);
     background: var(--bg);
     transition: background 0.3s, color 0.3s;
 }
+
+/* Geist is only loaded in Regular, so headings stay Regular instead of a fake bold */
+h1, h2, h3, h4, h5, h6, b, strong { font-weight: 400; }
 
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -89,7 +84,7 @@ img { display: block; max-width: 100%; }
 
 .section-label {
     font-size: clamp(1.1rem, 1.67vw, 2rem);   /* 32px in Figma */
-    font-weight: 700;
+    font-weight: 400;
 }
 
 /* ============================================
@@ -212,7 +207,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 .about-label {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
+    font-family: 'Lasmaportfolio', 'Geist', sans-serif;
     font-weight: 400;
     font-size: clamp(1.75rem, 2.53vw, 3.05rem);   /* 48.5px in the design */
     line-height: 1;
@@ -227,8 +222,6 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 /* Right column: body text in Geist, 25px in the design */
 .about-right {
-    font-family: 'Geist', 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-weight: 400;
     font-size: clamp(1rem, 1.3vw, 1.5625rem);
     line-height: 1.2;
 }
@@ -241,7 +234,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 .about-icon { display: block; height: 2em; width: auto; max-width: 2.1em; }
 
 .about-heading {
-    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
+    font-family: 'Lasmaportfolio', 'Geist', sans-serif;
     font-weight: 400;
     font-size: clamp(1.75rem, 2.53vw, 3.05rem);
     line-height: 1.1;
