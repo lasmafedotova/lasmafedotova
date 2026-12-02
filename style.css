@@ -229,8 +229,11 @@ section[id] { scroll-margin-top: var(--header-h); }
 .about-name { line-height: 0; }
 .about-name-img { display: block; width: clamp(15rem, 25.7vw, 30.8rem); height: auto; }
 
-.about-facts { list-style: none; margin-top: 1.25em; display: grid; gap: 0.5em; }
-.about-facts li { display: grid; grid-template-columns: 3.3em 1fr; align-items: center; }
+.about-facts { list-style: none; margin-top: 1.6em; display: grid; gap: 0.5em; }
+/* Icon column is as wide as the house icon; its left edge lines up with the name,
+   and the pin is centred under the house */
+.about-facts li { display: grid; grid-template-columns: 1.62em 1fr; column-gap: 1.02em; align-items: center; }
+.about-facts .about-icon { justify-self: center; }
 /* Icon width = its width in the design at 1920px (set as --w in index.html), scaled with the text */
 .about-icon { display: block; width: calc(var(--w) / 25 * 1em); height: auto; }
 
@@ -248,7 +251,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     height: auto;
 }
 
-.about-body { margin-top: 0.9em; max-width: 34em; }
+.about-body { margin-top: 0.7em; max-width: 34em; line-height: 1.56; }
 
 /* Interest tags: white outline pills */
 .about-pills {
