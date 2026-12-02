@@ -19,6 +19,14 @@
 }
 
 @font-face {
+    font-family: 'Geist';
+    src: url('fonts/Geist-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
     font-family: 'Lasmaportfolio';
     src: url('fonts/Lasmaportfolio-Regular.woff') format('woff');
     font-weight: 400;
@@ -191,29 +199,71 @@ section[id] { scroll-margin-top: var(--header-h); }
 .about {
     background: var(--blue);
     color: #ffffff;
-    padding-block: clamp(2.5rem, 5vw, 6rem) clamp(4rem, 8vw, 10rem);
+    padding-block: clamp(2.5rem, 5vw, 6rem) clamp(3.5rem, 5vw, 6rem);
     transition: background 0.3s;
 }
 
-.about-grid {
+/* Layout: label + "Hey!" on the left, everything else on the right.
+   Sizes match the About.svg design at 1920px and scale down with the screen. */
+.about-layout {
     display: grid;
-    grid-template-columns: 32% 1fr;
-    align-items: center;
-    margin-top: clamp(2rem, 4.5vw, 5.5rem);
+    grid-template-columns: 36.6% 1fr;
+    align-items: start;
 }
 
-.about-hey {
-    font-size: clamp(3.5rem, 6.67vw, 8rem);   /* 128px in Figma */
+.about-label {
+    font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
+    font-weight: 400;
+    font-size: clamp(1.75rem, 2.53vw, 3.05rem);   /* 48.5px in the design */
     line-height: 1;
 }
 
-.about-text {
-    /* Lasmaportfolio has no "/" — the browser takes it from Bodoni Moda */
+.about-hey {
+    display: block;
+    width: clamp(11rem, 19.6vw, 23.5rem);
+    height: auto;
+    margin-top: clamp(2rem, 3.8vw, 4.5rem);
+}
+
+/* Right column: body text in Geist, 25px in the design */
+.about-right {
+    font-family: 'Geist', 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(1rem, 1.3vw, 1.5625rem);
+    line-height: 1.2;
+}
+
+.about-name { line-height: 0; }
+.about-name-img { display: block; width: clamp(15rem, 25.7vw, 30.8rem); height: auto; }
+
+.about-facts { list-style: none; margin-top: 1.25em; display: grid; gap: 0.5em; }
+.about-facts li { display: grid; grid-template-columns: 3.3em 1fr; align-items: center; }
+.about-icon { display: block; height: 2em; width: auto; max-width: 2.1em; }
+
+.about-heading {
     font-family: 'Lasmaportfolio', 'Bodoni Moda', serif;
     font-weight: 400;
-    font-size: clamp(1.6rem, 3.33vw, 4rem);   /* 64px in Figma */
-    line-height: 1.35;
-    max-width: 26em;
+    font-size: clamp(1.75rem, 2.53vw, 3.05rem);
+    line-height: 1.1;
+    margin-top: clamp(2.25rem, 3vw, 3.6rem);
+}
+
+.about-body { margin-top: 0.9em; max-width: 34em; }
+
+/* Interest tags: white outline pills */
+.about-pills {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.3em 1.6em;
+    margin-top: 1.4em;
+    max-width: 30em;   /* wraps after "Contemporary art", like the design */
+}
+.about-pills li {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0.75em 1.5em;
+    white-space: nowrap;
 }
 
 /* ============================================
@@ -707,11 +757,18 @@ section[id] { scroll-margin-top: var(--header-h); }
    RESPONSIVE
    ============================================ */
 
+/* Tablets and phones: About stacks into one column */
+@media (max-width: 900px) {
+    .about-layout { grid-template-columns: 1fr; }
+    .about-hey { margin-top: 1.5rem; margin-bottom: 2.5rem; width: clamp(10rem, 40vw, 18rem); }
+    .about-body br { display: none; }   /* let the text wrap naturally */
+}
+
 @media (max-width: 700px) {
     .site-header { padding-block: 1.5rem; }
     .nav { gap: 1.25rem; }
-    .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-    .br-desktop { display: none; }   /* let the text wrap naturally on phones */
+    .about-pills { gap: 0.75em 0.75em; }
+    .about-pills li { padding: 0.6em 1.2em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
