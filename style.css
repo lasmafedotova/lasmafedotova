@@ -798,12 +798,17 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .modal-sketches .svg-title--sketches { --h: max(calc(var(--sq) * 0.56), 1.6rem); }   /* never tiny on phones */
 
-.modal-sketches img {
+.modal-sketches img,
+.modal-sketches .sketches-svg {
     display: block;
     width: 86.3%;
     height: auto;
     margin: calc(var(--sq) * 0.66) 0 calc(var(--sq) * 1.6) 8.6%;
 }
+.modal-sketches img[hidden] { display: none; }
+
+/* each sketch part fades in while scrolling (set by script.js) */
+.sketch-part { transition: opacity 0.25s linear; }
 
 /* ---------- Process: blue band with sliding photos ---------- */
 

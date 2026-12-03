@@ -323,6 +323,7 @@ function openProject(card) {
         img.onload = fitGrid;
         img.src = sketches;
         img.alt = `Sketches for ${title}`;
+        loadSketchParts(sketches, title);
     }
     modalText.textContent = description || '';
     modalMedia.innerHTML = '';
@@ -364,6 +365,66 @@ function openProject(card) {
         viewerResize.observe(modalMedia);
     }
 }
+
+// ---------- Sketches appearing part by part while scrolling ----------
+// If the sketches SVG is split into <g class="sketch-part"> groups
+// (images/tool-sketches-v3.svg), the drawing is placed in the page and each part
+// fades in, in order, as you scroll through the Sketches section. All parts are
+// fully visible by the time the Process section comes into view.
+// An SVG without parts is simply shown as a picture.
+const sketchSvgs = new Map();
+let sketchParts = [];
+
+function loadSketchParts(src, title) {
+    const img = modalSketches.querySelector('img');
+    modalSketches.querySelector('.sketches-svg')?.remove();
+    sketchParts = [];
+    img.hidden = false;
+    if (!/\.svg$/i.test(src)) return;
+    const text = sketchSvgs.get(src) || fetch(src).then(r => r.text());
+    sketchSvgs.set(src, text);
+    Promise.resolve(text).then(svgText => {
+        if (img.getAttribute('src') !== src || !svgText.includes('sketch-part')) return;
+        const holder = document.createElement('div');
+        holder.innerHTML = svgText.replace(/<\?xml[^>]*>/, '');
+        const svg = holder.querySelector('svg');
+        if (!svg) return;
+        svg.classList.add('sketches-svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', `Sketches for ${title}`);
+        img.hidden = true;
+        img.after(svg);
+        sketchParts = [...svg.querySelectorAll('.sketch-part')];
+        fitGrid();
+        updateSketchParts();
+    }).catch(() => {});
+}
+
+function updateSketchParts() {
+    if (!sketchParts.length) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sketchParts.forEach(g => { g.style.opacity = 1; });
+        return;
+    }
+    const screen = modal.clientHeight;
+    const box = modalSketches.getBoundingClientRect();
+    // starts when the top of Sketches reaches 3/4 down the screen,
+    // ends when its bottom reaches the bottom of the screen (just before Process)
+    const scrolled = screen * 0.75 - box.top;
+    const distance = Math.max(box.height - screen * 0.25, 1);
+    const progress = Math.min(Math.max(scrolled / distance, 0), 1);
+    const n = sketchParts.length;
+    sketchParts.forEach((g, i) => {
+        g.style.opacity = Math.min(Math.max(progress * n - i, 0), 1);
+    });
+}
+
+let sketchFrame = 0;
+const queueSketchUpdate = () => {
+    if (!sketchFrame) sketchFrame = requestAnimationFrame(() => { sketchFrame = 0; updateSketchParts(); });
+};
+modal.addEventListener('scroll', queueSketchUpdate, { passive: true });
+window.addEventListener('resize', queueSketchUpdate);
 
 // ---------- Grid behind the sketches ----------
 // The box is 19 grid squares wide (as in the design). Its height is rounded up to
