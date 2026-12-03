@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Keeps every image/file address pointing at this folder, also while a pop-up
+         shows …/works/<name> in the address bar -->
+    <script>(function () { var b = document.createElement('base'); b.href = location.href.split(/[?#]/)[0]; document.head.appendChild(b); })();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lāsma Fedotova — Graphic designer / artist</title>
     <meta name="description" content="Portfolio of Lāsma Fedotova, graphic designer and artist based in Latvia.">
@@ -17,11 +20,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=14" defer></script>
+    <script src="script.js?v=15" defer></script>
 </head>
 <body>
 
@@ -143,6 +146,8 @@
                   - data-model (optional: path to a .glb file → 3D viewer in the pop-up)
                   - data-theme="dark" (optional: black top band in the pop-up)
                   - data-sketches (optional: image of sketches shown under the description, on the blue grid)
+                  - data-slug (optional: the name in the artwork's address, …/works/<name>.
+                    Without it, the title is used: "Latvian sayings" → …/works/latvian-sayings)
                   - data-title-svg (optional: your lettering as an SVG instead of the text title;
                     used for the big title and the small one in the top bar)
                   - data-process (optional: process photos, comma-separated; each needs a smaller

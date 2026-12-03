@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Lāsma Fedotova</title>
+    <script>
+        // Links like …/works/tool don't exist as real pages, so GitHub Pages shows this page.
+        // It sends the visitor to the main page with ?work=tool, which opens that artwork
+        // and puts …/works/tool back in the address bar.
+        (function () {
+            var path = location.pathname;
+            var i = path.indexOf('/works/');
+            if (i > -1) {
+                var work = path.slice(i + 7).replace(/\/+$/, '');
+                location.replace(path.slice(0, i + 1) + (work ? '?work=' + work : '') + location.hash);
+            }
+        })();
+    </script>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+               font-family: Helvetica, Arial, sans-serif; color: #2032ff; text-align: center; }
+        a { color: inherit; }
+    </style>
+</head>
+<body>
+    <p>Page not found.<br><a href="/lasmafedotova/">Go to the main page</a></p>
+</body>
+</html>

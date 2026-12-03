@@ -1,4 +1,17 @@
 // ============================================
+// Site address. Pop-ups change the address to …/works/<name>, so every file the
+// script loads is turned into a full address from the site's main folder first.
+// ============================================
+const SITE_ROOT = new URL('.', document.currentScript?.src || location.href).href;
+const fromRoot = (path) => new URL(path, SITE_ROOT).href;
+
+// lettering set in index.html (style="--src: url('…')") → full addresses too
+document.querySelectorAll('[style*="--src"]').forEach(el => {
+    const m = el.style.getPropertyValue('--src').match(/url\(\s*['"]?([^'")]+)/);
+    if (m) el.style.setProperty('--src', `url("${fromRoot(m[1])}")`);
+});
+
+// ============================================
 // Header height → CSS variable --header-h (used to place things below the sticky header)
 // ============================================
 const siteHeader = document.querySelector('.site-header');
@@ -174,7 +187,7 @@ book.addEventListener('click', (e) => {
     if (ignoreClick) { ignoreClick = false; return; }
     const art = e.target.closest('.artwork');
     if (art && e.target.tagName === 'IMG' && art.closest('.sb-leaf') === leaves[turned]) {
-        openProject(art);
+        showWork(art);
         return;
     }
     const r = book.getBoundingClientRect();
@@ -267,7 +280,11 @@ const modalText = modal.querySelector('.modal-description');
 let viewerResize = null;
 
 function openProject(card) {
-    const { title, year, model, description, sketches, titleSvg, process } = card.dataset;
+    const { title, year, description } = card.dataset;
+    const model = card.dataset.model && fromRoot(card.dataset.model);
+    const sketches = card.dataset.sketches && fromRoot(card.dataset.sketches);
+    const titleSvg = card.dataset.titleSvg && fromRoot(card.dataset.titleSvg);
+    const process = card.dataset.process;
     let pendingViewer = null;
     const activeImg = card.querySelector('img');
 
@@ -313,7 +330,7 @@ function openProject(card) {
 
     if (model) {
         // Show the artwork image until the 3D model has loaded
-        if (activeImg) modalMedia.style.backgroundImage = `url("${activeImg.getAttribute('src')}")`;
+        if (activeImg) modalMedia.style.backgroundImage = `url("${fromRoot(activeImg.getAttribute('src'))}")`;
         const viewer = document.createElement('model-viewer');
         viewer.setAttribute('src', model);
         viewer.setAttribute('alt', `3D model: ${title}`);
@@ -328,10 +345,12 @@ function openProject(card) {
         });
         pendingViewer = viewer;
     } else if (activeImg) {
-        modalMedia.appendChild(activeImg.cloneNode());
+        const copy = activeImg.cloneNode();
+        copy.src = fromRoot(activeImg.getAttribute('src'));   // full address
+        modalMedia.appendChild(copy);
     }
 
-    modal.showModal();
+    if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
     fitGrid();
 
@@ -366,7 +385,7 @@ new ResizeObserver(() => { if (modal.open) fitGrid(); }).observe(modal);
 let processPhotos = [];
 
 function buildProcess(list, title) {
-    processPhotos = (list || '').split(',').map((s) => s.trim()).filter(Boolean);
+    processPhotos = (list || '').split(',').map((s) => s.trim()).filter(Boolean).map(fromRoot);
     modalProcess.hidden = processPhotos.length === 0;
     processTrack.innerHTML = '';
     if (!processPhotos.length) return;
@@ -429,7 +448,58 @@ modal.addEventListener('close', () => {
     modalMedia.innerHTML = '';              // stops the 3D viewer
     viewerResize?.disconnect();
     viewerResize = null;
+    // back to the main address
+    if (currentWork()) {
+        if (pushedWork) history.back();
+        else history.replaceState(null, '', SITE_ROOT);
+    }
+    pushedWork = false;
 });
+
+// ---------- Address of each artwork: …/works/<name> ----------
+// <name> is the title in small letters with dashes ("Latvian sayings" → latvian-sayings),
+// or data-slug="…" on the artwork if you want a different one.
+// Visiting such a link directly is handled by 404.html, which sends the visitor
+// to the main page with ?work=<name>; the pop-up then opens here.
+let pushedWork = false;
+
+function slugOf(card) {
+    return card.dataset.slug || (card.dataset.title || '').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')      // ā → a
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+const cardFor = (slug) => [...document.querySelectorAll('.artwork')].find(c => slugOf(c) === slug);
+function currentWork() {
+    if (!location.href.startsWith(SITE_ROOT)) return null;
+    const m = location.href.slice(SITE_ROOT.length).match(/^works\/([^/?#]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+}
+
+// open an artwork from the sketchbook and change the address
+function showWork(card) {
+    openProject(card);
+    history.pushState({ work: slugOf(card) }, '', fromRoot(`works/${slugOf(card)}`));
+    pushedWork = true;
+}
+
+// browser Back / Forward buttons
+window.addEventListener('popstate', () => {
+    const card = currentWork() && cardFor(currentWork());
+    if (card) { pushedWork = true; openProject(card); }
+    else if (modal.open) { pushedWork = false; modal.close(); }
+});
+
+// arriving with a link to an artwork (…/works/tool, or ?work=tool from 404.html)
+{
+    const asked = new URLSearchParams(location.search).get('work') || currentWork();
+    const card = asked && cardFor(asked);
+    if (card) {
+        history.replaceState({ work: asked }, '', fromRoot(`works/${asked}`));
+        openProject(card);
+    } else if (asked) {
+        history.replaceState(null, '', SITE_ROOT);
+    }
+}
 
 // ============================================
 // 3. "BLACK" MODE TOGGLE in the footer (remembered between visits)
