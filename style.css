@@ -621,7 +621,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     gap: clamp(0.75rem, 1.8vw, 2.2rem);
     padding: 1.75rem var(--tool-pad);
     font-size: clamp(0.9rem, 1.2vw, 1.45rem);    /* same as the front page menu */
-    color: var(--blue);                          /* black in Black mode */
+    color: #000;
     background: rgba(255, 255, 255, 0.6);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
@@ -629,7 +629,10 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .modal-bar-title-wrap,
 .modal-title-wrap,
+.sketches-title-wrap,
 .process-title-wrap { position: relative; width: fit-content; }
+
+.sketches-title-wrap { margin-inline: auto; }
 
 .modal-bar-title { --h: clamp(1.5rem, 1.93vw, 2.3rem); }   /* small "Tool" — 37px at 1920px */
 .modal-bar-title.svg-title,
@@ -666,17 +669,44 @@ section[id] { scroll-margin-top: var(--header-h); }
 /* Black band (artworks with data-theme="dark", e.g. Tool) */
 .modal--dark .modal-hero { background: #000; }
 
-/* Circles over the pop-up lettering (made in script.js) */
-.cursor-spot {
-    --spill: 4rem;
-    position: absolute;
-    inset: calc(-1 * var(--spill));
-    pointer-events: none;
-    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+/* Circles over the pop-up lettering (made in script.js): a disc behind the
+   lettering follows the cursor, and the letters turn another colour where the
+   disc is. --disc = circle colour, --in = letter colour inside the circle. */
+.letter-circle {
+    position: relative;
+    width: fit-content;
+    isolation: isolate;                       /* keeps the disc behind the letters */
+    --x: 0px; --y: 0px; --r: 0px;
 }
-.cursor-spot-copy { position: absolute; inset: var(--spill); }
-.cursor-spot--blue  { background: var(--blue); color: #fff; }        /* black in Black mode */
-.cursor-spot--white { background: #fff; color: var(--blue); }
+.modal-bar-title-wrap,
+.modal-title-wrap,
+.sketches-title-wrap { --disc: var(--blue); --in: #fff; }      /* blue circle (black in Black mode), white letters */
+.process-title-wrap  { --disc: #fff; --in: var(--blue); }      /* white circle, blue letters */
+
+.letter-disc {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(2 * var(--r));
+    height: calc(2 * var(--r));
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--disc);
+    z-index: -1;
+    pointer-events: none;
+}
+/* SVG lettering: its colour is its background, so paint the circle part in --in */
+.letter-circle .svg-title {
+    background-image: radial-gradient(circle at var(--x) var(--y), var(--in) var(--r), transparent var(--r));
+}
+/* titles written as text (artworks without SVG lettering) */
+.letter-circle :not(.svg-title):is(.modal-title, .modal-bar-title) {
+    background-color: currentColor;
+    background-image: radial-gradient(circle at var(--x) var(--y), var(--in) var(--r), transparent var(--r));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
 
 /* ---------- Big title + description (left) and info table (right) ---------- */
 

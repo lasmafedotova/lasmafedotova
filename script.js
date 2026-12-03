@@ -15,49 +15,61 @@ new ResizeObserver(setHeaderHeight).observe(siteHeader);
 // ============================================
 const CIRCLE_SPEED = 0.2;   // how quickly the circle catches up (0–1)
 
-function cursorCircle(area, spotClass, copyClass, radius) {
-    const none = { refresh() {} };
-    if (!area || !matchMedia('(hover: hover) and (pointer: fine)').matches) return none;
+// Moves a circle after the cursor while it's over `area`: writes --x, --y (cursor position
+// inside `box`) and --r (circle radius) on `box`, easing towards the cursor.
+function followCursor(area, box, radius) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const spot = document.createElement('div');
-    spot.className = spotClass;
-    spot.setAttribute('aria-hidden', 'true');
-    const copy = document.createElement('div');
-    copy.className = copyClass;
-    spot.append(copy);
-    // the copy is just a picture of what's in the area (no links, no duplicate ids)
-    const refresh = () => {
-        copy.replaceChildren(...[...area.children].filter(c => c !== spot).map(c => c.cloneNode(true)));
-        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-        copy.querySelectorAll('a[href]').forEach(a => a.removeAttribute('href'));
-    };
-    refresh();
-    area.append(spot);
-    area.classList.add('has-spot');
-
     let x = 0, y = 0, r = 0, tx = 0, ty = 0, tr = 0, inside = false, frame = 0;
     const tick = () => {
         const k = still ? 1 : CIRCLE_SPEED;
         x += (tx - x) * k; y += (ty - y) * k; r += (tr - r) * k;
-        spot.style.setProperty('--x', `${x}px`);
-        spot.style.setProperty('--y', `${y}px`);
-        spot.style.setProperty('--r', `${r}px`);
+        box.style.setProperty('--x', `${x}px`);
+        box.style.setProperty('--y', `${y}px`);
+        box.style.setProperty('--r', `${r}px`);
         const moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tr - r) > 0.2;
         frame = moving ? requestAnimationFrame(tick) : 0;
     };
     const run = () => { if (!frame) frame = requestAnimationFrame(tick); };
-
     area.addEventListener('pointermove', e => {
-        const box = spot.getBoundingClientRect();
-        tx = e.clientX - box.left;
-        ty = e.clientY - box.top;
+        const b = box.getBoundingClientRect();
+        tx = e.clientX - b.left;
+        ty = e.clientY - b.top;
         if (!inside) { inside = true; x = tx; y = ty; }   // grow from under the cursor
         tr = radius();
         run();
     });
     area.addEventListener('pointerleave', () => { inside = false; tr = 0; run(); });
-    return { refresh };
+}
+
+const canHover = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+// Header menu/logo and footer logo: a coloured copy of the area, cut to a circle
+function cursorCircle(area, spotClass, copyClass, radius) {
+    if (!area || !canHover()) return;
+    const spot = document.createElement('div');
+    spot.className = spotClass;
+    spot.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('div');
+    copy.className = copyClass;
+    copy.innerHTML = area.innerHTML;
+    copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    copy.querySelectorAll('a[href]').forEach(a => a.removeAttribute('href'));  // copy is just a picture
+    spot.append(copy);
+    area.append(spot);
+    area.classList.add('has-spot');
+    followCursor(area, spot, radius);
+}
+
+// Pop-up lettering (Tool, Sketches, Process): a disc behind the letters,
+// and the letters change colour where the disc is (colours in style.css)
+function letterCircle(wrap, radius) {
+    if (!wrap || !canHover()) return;
+    const disc = document.createElement('span');
+    disc.className = 'letter-disc';
+    disc.setAttribute('aria-hidden', 'true');
+    wrap.prepend(disc);
+    wrap.classList.add('letter-circle');
+    followCursor(wrap, wrap, radius);
 }
 
 // Header menu: circle = 2.2 × the menu text size
@@ -227,14 +239,13 @@ const modalInfo = modal.querySelector('.modal-info');
 new ResizeObserver(() => modal.style.setProperty('--modal-bar-h', `${modalBar.offsetHeight}px`)).observe(modalBar);
 
 // Circles on the pop-up lettering (same effect as the front page header)
-const barTitleCircle = cursorCircle(modal.querySelector('.modal-bar-title-wrap'),
-    'cursor-spot cursor-spot--blue', 'cursor-spot-copy',
+letterCircle(modal.querySelector('.modal-bar-title-wrap'),
     () => parseFloat(getComputedStyle(modalBar).fontSize) * 2.2 / 2);
-const titleCircle = cursorCircle(modal.querySelector('.modal-title-wrap'),
-    'cursor-spot cursor-spot--blue', 'cursor-spot-copy',
+letterCircle(modal.querySelector('.modal-title-wrap'),
     () => modalTitle.offsetHeight * 0.9 / 2);
-cursorCircle(modal.querySelector('.process-title-wrap'),
-    'cursor-spot cursor-spot--white', 'cursor-spot-copy',
+letterCircle(modal.querySelector('.sketches-title-wrap'),
+    () => modal.querySelector('.svg-title--sketches').offsetHeight * 1.4 / 2);
+letterCircle(modal.querySelector('.process-title-wrap'),
     () => modal.querySelector('.svg-title--process').offsetHeight * 1.4 / 2);
 
 // Width ÷ height of each title SVG (read from its viewBox), so the lettering keeps its shape
@@ -274,8 +285,6 @@ function openProject(card) {
         }
     });
     if (titleSvg) setTitleRatio(titleSvg);
-    barTitleCircle.refresh();
-    titleCircle.refresh();
 
     // Info table on the right: data-info="Label: value | Label: value", then the year
     const rows = (card.dataset.info || '').split('|').map(s => s.trim()).filter(Boolean)
