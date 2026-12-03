@@ -8,6 +8,62 @@ setHeaderHeight();
 new ResizeObserver(setHeaderHeight).observe(siteHeader);
 
 // ============================================
+// Cursor circles (header menu + footer logo): a circle follows the cursor
+// and whatever it covers changes colour (colours are in style.css:
+// .nav-spot and .footer-spot). Only with a mouse/trackpad; no animation
+// for people who turned on "reduce motion".
+// ============================================
+const CIRCLE_SPEED = 0.2;   // how quickly the circle catches up (0–1)
+
+function cursorCircle(area, spotClass, copyClass, radius) {
+    if (!area || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const spot = document.createElement('div');
+    spot.className = spotClass;
+    spot.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('div');
+    copy.className = copyClass;
+    copy.innerHTML = area.innerHTML;
+    copy.querySelectorAll('a').forEach(a => a.removeAttribute('href'));  // copy is just a picture
+    spot.append(copy);
+    area.append(spot);
+    area.classList.add('has-spot');
+
+    let x = 0, y = 0, r = 0, tx = 0, ty = 0, tr = 0, inside = false, frame = 0;
+    const tick = () => {
+        const k = still ? 1 : CIRCLE_SPEED;
+        x += (tx - x) * k; y += (ty - y) * k; r += (tr - r) * k;
+        spot.style.setProperty('--x', `${x}px`);
+        spot.style.setProperty('--y', `${y}px`);
+        spot.style.setProperty('--r', `${r}px`);
+        const moving = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tr - r) > 0.2;
+        frame = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+    area.addEventListener('pointermove', e => {
+        const box = spot.getBoundingClientRect();
+        tx = e.clientX - box.left;
+        ty = e.clientY - box.top;
+        if (!inside) { inside = true; x = tx; y = ty; }   // grow from under the cursor
+        tr = radius();
+        run();
+    });
+    area.addEventListener('pointerleave', () => { inside = false; tr = 0; run(); });
+}
+
+// Header menu: circle = 2.2 × the menu text size
+const menu = document.querySelector('.site-header .nav');
+cursorCircle(menu, 'nav-spot', 'nav-spot-copy',
+    () => parseFloat(getComputedStyle(menu).fontSize) * 2.2 / 2);
+
+// Footer logo: circle = 0.9 × the logo height
+const footerLogo = document.querySelector('.footer-logo-wrap');
+cursorCircle(footerLogo, 'footer-spot', 'footer-spot-copy',
+    () => footerLogo.offsetHeight * 0.9 / 2);
+
+// ============================================
 // 0. HERO SCROLL ANIMATION — Header 1 → Header 12
 //    The further you scroll through the hero, the later the frame.
 // ============================================

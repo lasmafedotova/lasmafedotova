@@ -29,6 +29,7 @@
 /* Texts set in Lasmaportfolio (the rest of the site uses Geist):
    menu links, artwork titles, page counter, the "Black" label and the About sentence */
 .nav > a,
+.nav-spot-copy > a,
 .sb-caption span:first-child,
 .sb-status,
 .theme-label {
@@ -116,13 +117,36 @@ section[id] { scroll-margin-top: var(--header-h); }
 .logo-img { display: block; height: clamp(1.7rem, 2.5vw, 3rem); width: auto; aspect-ratio: 880.72 / 482.08; }
 
 .nav {
+    --nav-gap: clamp(1.5rem, 4.5vw, 5.5rem);
+    position: relative;
     display: flex;
     align-items: center;
-    gap: clamp(1.5rem, 4.5vw, 5.5rem);
+    gap: var(--nav-gap);
 }
 
 .nav a { transition: opacity 0.2s; }
 .nav a:hover { opacity: 0.6; }
+
+/* Circle that follows the cursor over the menu (made in script.js).
+   It's a blue copy of the menu with white text, cut to a circle,
+   so whatever the circle covers turns white. */
+.nav.has-spot a:hover { opacity: 1; }
+.nav-spot {
+    --spill: 2em;                         /* room so the circle isn't cut off above/below */
+    position: absolute;
+    inset: calc(-1 * var(--spill));
+    pointer-events: none;
+    background: var(--blue);              /* black in Black mode */
+    color: #fff;
+    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+}
+.nav-spot-copy {
+    position: absolute;
+    inset: var(--spill);
+    display: flex;
+    align-items: center;
+    gap: var(--nav-gap);
+}
 
 .social { display: flex; gap: 1.05rem; }
 .social svg { display: block; width: clamp(18px, 1.32vw, 25px); height: auto; }
@@ -536,6 +560,20 @@ section[id] { scroll-margin-top: var(--header-h); }
 .theme-toggle input:checked + .switch::after { left: 1.85em; background: #ffffff; }
 .theme-toggle input:focus-visible + .switch { outline: 2px solid #fff; outline-offset: 3px; }
 
+/* Circle over the footer logo (made in script.js): a white circle,
+   and the part of the logo inside it turns blue (black in Black mode) */
+.footer-logo-wrap { position: relative; }
+.footer-spot {
+    --spill: 4rem;
+    position: absolute;
+    inset: calc(-1 * var(--spill));
+    pointer-events: none;
+    background: #fff;
+    color: var(--blue);
+    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+}
+.footer-spot-copy { position: absolute; inset: var(--spill); }
+
 /* Logo in the footer (white — it takes the footer's text color) */
 .footer-logo { display: block; width: clamp(6rem, 11.2vw, 13rem); height: auto; aspect-ratio: 880.72 / 482.08; }
 
@@ -771,7 +809,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 @media (max-width: 700px) {
     .site-header { padding-block: 1.5rem; }
-    .nav { gap: 1.25rem; }
+    .nav { --nav-gap: 1.25rem; }
     .about-pills { gap: 0.75em 0.75em; }
 }
 
