@@ -548,30 +548,22 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .theme-toggle input { position: absolute; opacity: 0; pointer-events: none; }
 
+/* Hand-drawn switch (SVG in index.html). Off: grey circle on the left.
+   On (Black mode): white circle on the right. */
 .switch {
-    position: relative;
+    display: block;
     width: 2.9em;
-    height: 1.2em;
-    border: 2px solid #ffffff;
     border-radius: 999px;
-    transition: background 0.25s;
+    line-height: 0;
 }
-
-.switch::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0.25em;
-    translate: 0 -50%;
-    width: 0.75em;
-    height: 0.75em;
-    border-radius: 50%;
-    background: #9a9a9a;
-    transition: left 0.25s, background 0.25s;
+.switch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.switch-track { fill: #ffffff; }
+.switch-knob {
+    fill: #9a9a9a;
+    transform: translateX(-48.9px);       /* moves the circle from the right end to the left end */
+    transition: transform 0.25s, fill 0.25s;
 }
-
-.theme-toggle input:checked + .switch { background: #000; }
-.theme-toggle input:checked + .switch::after { left: 1.85em; background: #ffffff; }
+.theme-toggle input:checked + .switch .switch-knob { transform: none; fill: #ffffff; }
 .theme-toggle input:focus-visible + .switch { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Circle over the footer logo (made in script.js): a white circle,
