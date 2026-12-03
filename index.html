@@ -20,11 +20,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=27">
+    <link rel="stylesheet" href="style.css?v=28">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=27" defer></script>
+    <script src="script.js?v=28" defer></script>
 </head>
 <body>
 
@@ -158,6 +158,8 @@
                   - data-vimeo="number" (optional): the full video shown large in the pop-up —
                     the number at the end of the Vimeo link, e.g. vimeo.com/1252544704;
                     for an "Unlisted" video also data-vimeo-h="…" (the h=… part of its embed code)
+                  - data-band-video="…mp4" (optional): a tiny one-colour video filling the band around
+                    the pop-up video, so its colour matches the video's background exactly
                   - the caption: the lettering file in --src (--ratio = its viewBox width / height,
                     --w = its viewBox width, which sets its size) and the year
                 Cards appear in the same order as in this file.
@@ -222,6 +224,7 @@
                                 data-title="Abyss"
                                 data-vimeo="1252544704"
                                 data-vimeo-h="5845d16f1d"
+                                data-band-video="videos/abyss-bg.mp4"
                                 data-year="2026"
                                 data-title-svg="images/titles/abyss.svg"
                                 data-description="">

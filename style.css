@@ -555,6 +555,19 @@ section[id] { scroll-margin-top: var(--header-h); }
 .works-label { --disc: var(--blue); --in: #fff; }
 .about-label { --disc: #fff; --in: var(--blue); }
 
+/* One-colour video filling the band behind a video (see data-band-video) */
+.modal-media video.modal-band {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+}
+.modal-media > video:not(.modal-band) { position: relative; }
+.modal-media > video:not(.modal-band),
+.modal-vimeo { z-index: 1; }
+
 /* Full video from Vimeo: as large as fits, 16:9, centred */
 .modal-media:has(.modal-vimeo) { height: min(72vh, 56.25vw); }   /* band no taller than the video */
 .modal-vimeo {

@@ -299,6 +299,19 @@ const modalText = modal.querySelector('.modal-description');
 
 let viewerResize = null;
 
+// Band behind a video in the pop-up: a tiny one-colour video (data-band-video),
+// so the band is shown exactly like the video's own background in every browser.
+function addBandVideo(card) {
+    if (!card.dataset.bandVideo) return;
+    const band = document.createElement('video');
+    band.className = 'modal-band';
+    band.src = fromRoot(card.dataset.bandVideo);
+    Object.assign(band, { muted: true, loop: true, playsInline: true, autoplay: true });
+    band.setAttribute('aria-hidden', 'true');
+    modalMedia.prepend(band);
+    band.play().catch(() => {});
+}
+
 function openProject(card) {
     const { title, year, description } = card.dataset;
     const model = card.dataset.model && fromRoot(card.dataset.model);
@@ -380,6 +393,7 @@ function openProject(card) {
         frame.setAttribute('allowfullscreen', '');
         frame.className = 'modal-vimeo';
         if (activeVideo) modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
+        addBandVideo(card);
         modalMedia.appendChild(frame);
     } else if (activeVideo) {
         // looping video, large
@@ -389,6 +403,7 @@ function openProject(card) {
         Object.assign(video, { muted: true, loop: true, playsInline: true, autoplay: true });
         video.setAttribute('aria-label', title);
         modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
+        addBandVideo(card);
         modalMedia.appendChild(video);
     } else if (activeImg) {
         const copy = activeImg.cloneNode();
