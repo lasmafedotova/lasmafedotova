@@ -20,11 +20,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="style.css?v=22">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=21" defer></script>
+    <script src="script.js?v=22" defer></script>
 </head>
 <body>
 
@@ -233,9 +233,11 @@
                                 data-model="models/labyrinth-v1.glb"
                                 data-theme="dark"
                                 data-title-svg="images/titles/labyrinth.svg"
-                                data-description="">
-                        <!-- no picture yet: plain black card (add an <img> or <video> here later) -->
-                        <div class="work-media" style="background:#000"></div>
+                                data-description=""
+                                data-poster="videos/labyrinth-loop.jpg">
+                        <div class="work-media" style="background:#000">
+                            <video src="videos/labyrinth-loop.mp4" poster="videos/labyrinth-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+                        </div>
                         <p class="work-caption">
                             <span class="work-title svg-title" style="--src: url('images/titles/labyrinth.svg'); --ratio: 104.07 / 32.14; --w: 104.07"></span>
                             <span class="work-year">2025</span>
