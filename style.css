@@ -114,6 +114,20 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .logo { display: block; line-height: 0; transition: opacity 0.2s; }
 .logo:hover { opacity: 0.6; }
+
+/* Circle over the header logo (made in script.js) — same look as the menu circle */
+.logo { position: relative; }
+.logo.has-spot:hover { opacity: 1; }
+.logo-spot {
+    --spill: 2em;
+    position: absolute;
+    inset: calc(-1 * var(--spill));
+    pointer-events: none;
+    background: var(--blue);              /* black in Black mode */
+    color: #fff;
+    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+}
+.logo-spot-copy { position: absolute; inset: var(--spill); }
 .logo-img { display: block; height: clamp(1.7rem, 2.5vw, 3rem); width: auto; aspect-ratio: 880.72 / 482.08; }
 
 .nav {
