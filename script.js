@@ -94,6 +94,10 @@ cursorCircle(menu, 'nav-spot', 'nav-spot-copy',
 cursorCircle(document.querySelector('.site-header .logo'), 'logo-spot', 'logo-spot-copy',
     () => parseFloat(getComputedStyle(menu).fontSize) * 2.2 / 2);
 
+// "ABOUT" and "WORKS" headings: circle = 1.6 × the letter size
+document.querySelectorAll('.about-label, .works-label').forEach(label =>
+    letterCircle(label, () => parseFloat(getComputedStyle(label).fontSize) * 1.6 / 2));
+
 // Footer logo: circle = 0.9 × the logo height
 const footerLogo = document.querySelector('.footer-logo-wrap');
 cursorCircle(footerLogo, 'footer-spot', 'footer-spot-copy',

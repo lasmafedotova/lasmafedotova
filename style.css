@@ -558,6 +558,13 @@ section[id] { scroll-margin-top: var(--header-h); }
     --poster-color: transparent;
 }
 
+/* "ABOUT" and "WORKS" headings: circle that follows the cursor, like the menu.
+   ABOUT sits on blue, so its circle is white with blue letters. */
+.about-label,
+.works-label { width: fit-content; }
+.works-label { --disc: var(--blue); --in: #fff; }
+.about-label { --disc: #fff; --in: var(--blue); }
+
 /* Black band (artworks with data-theme="dark", e.g. Tool) */
 .modal--dark .modal-hero { background: #000; }
 
@@ -592,7 +599,8 @@ section[id] { scroll-margin-top: var(--header-h); }
     background-image: radial-gradient(circle at var(--x) var(--y), var(--in) var(--r), transparent var(--r));
 }
 /* titles written as text (artworks without SVG lettering) */
-.letter-circle :not(.svg-title):is(.modal-title, .modal-bar-title) {
+.letter-circle :not(.svg-title):is(.modal-title, .modal-bar-title),
+.letter-circle .label-text {
     background-color: currentColor;
     background-image: radial-gradient(circle at var(--x) var(--y), var(--in) var(--r), transparent var(--r));
     -webkit-background-clip: text;
