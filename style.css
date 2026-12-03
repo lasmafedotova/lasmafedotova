@@ -611,6 +611,15 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .modal-title { --h: clamp(4.5rem, 7.6vw, 9.15rem); }   /* big "Tool" — 146px at 1920px */
 
+/* long titles shrink to fit their column instead of running into the info table */
+.modal-intro { min-width: 0; }
+.modal-title-wrap { max-width: calc(100% - 2rem); }
+.modal-title.svg-title {
+    width: calc(var(--h) * var(--ratio));
+    max-width: 100%;
+    height: auto;
+}
+
 /* artworks without SVG lettering: the title as text */
 .modal-title:not(.svg-title),
 .modal-bar-title:not(.svg-title) {
