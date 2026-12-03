@@ -368,6 +368,16 @@ function openProject(card) {
             viewer.updateFraming?.();   // re-center now that the model and pop-up size are known
         });
         pendingViewer = viewer;
+    } else if (card.dataset.vimeo) {
+        // full video from Vimeo (with sound and controls)
+        const frame = document.createElement('iframe');
+        frame.src = `https://player.vimeo.com/video/${card.dataset.vimeo}?autopause=0&dnt=1&title=0&byline=0&portrait=0`;
+        frame.title = title;
+        frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+        frame.setAttribute('allowfullscreen', '');
+        frame.className = 'modal-vimeo';
+        if (activeVideo) modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
+        modalMedia.appendChild(frame);
     } else if (activeVideo) {
         // looping video, large
         const video = document.createElement('video');

@@ -555,6 +555,19 @@ section[id] { scroll-margin-top: var(--header-h); }
 .works-label { --disc: var(--blue); --in: #fff; }
 .about-label { --disc: #fff; --in: var(--blue); }
 
+/* Full video from Vimeo: as large as fits, 16:9, centred */
+.modal-media:has(.modal-vimeo) { height: min(72vh, 56.25vw); }   /* band no taller than the video */
+.modal-vimeo {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(100%, (min(72vh, 95vw)) * 16 / 9);
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 100%;
+    border: 0;
+}
+
 /* Black band (artworks with data-theme="dark", e.g. Tool) */
 .modal--dark .modal-hero { background: #000; }
 
