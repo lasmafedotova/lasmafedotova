@@ -116,10 +116,17 @@ let ticking = false;
 function updateHero() {
     ticking = false;
     const sticky = hero.querySelector('.hero-sticky');
-    const pinTop = parseFloat(getComputedStyle(sticky).top);           // where the frames get pinned
     const heroTop = hero.getBoundingClientRect().top + window.scrollY;
-    const start = Math.max(0, heroTop - pinTop);                       // scroll position where frames get pinned
-    const end = heroTop - pinTop + hero.offsetHeight - sticky.offsetHeight;   // …and where they let go
+    let start, end;
+    if (getComputedStyle(sticky).position === 'sticky') {
+        const pinTop = parseFloat(getComputedStyle(sticky).top);       // where the frames get pinned
+        start = Math.max(0, heroTop - pinTop);                         // scroll position where frames get pinned
+        end = heroTop - pinTop + hero.offsetHeight - sticky.offsetHeight;   // …and where they let go
+    } else {
+        // phones: not pinned — all frames go by while the first 60% of the picture scrolls away
+        start = 0;
+        end = Math.max(1, heroTop + sticky.offsetHeight * 0.6 - siteHeader.offsetHeight);
+    }
     const progress = Math.min(Math.max((window.scrollY - start) / (end - start), 0), 1);
     const index = Math.min(frames.length - 1, Math.floor(progress * frames.length));
 

@@ -202,15 +202,17 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .hero-frames img.is-active { visibility: visible; }
 
-/* Phones / portrait screens: show the upright 3:4 frames (header-XX-mobile.webp),
-   centered in the space below the header. */
+/* Phones / portrait screens: show the upright 3:4 frames (header-XX-mobile.webp)
+   right under the header, with the About section straight after — no pinning,
+   so there's no empty screen space. The frames change as the picture scrolls up
+   (script.js). */
 @media (max-aspect-ratio: 1 / 1) {
     .hero {
         --frame-h: min(133.33vw, 100svh - var(--header-h));
-        --scroll-length: 140svh;
+        height: auto;
     }
     .hero-sticky {
-        top: calc(var(--header-h) + (100svh - var(--header-h) - var(--frame-h)) / 2);
+        position: static;
     }
     .hero-frames { aspect-ratio: 3 / 4; }
     .hero-frames img { object-position: center bottom; }
