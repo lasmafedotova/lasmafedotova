@@ -17,11 +17,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=13">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=12" defer></script>
+    <script src="script.js?v=13" defer></script>
 </head>
 <body>
 
@@ -137,10 +137,14 @@
                 HOW TO ADD AN ARTWORK (one artwork = one page):
                 Copy one <div class="sb-leaf"> … </div> block (the ones with an <article>) and change:
                   - data-title, data-year, data-description  → shown in the pop-up
+                  - data-info (optional: the table on the right of the pop-up, "Label: value" pairs
+                    separated by | , e.g. data-info="Material: Plaster | Dimensions: 24 × 16 cm".
+                    The year is added as the last row automatically.)
                   - data-model (optional: path to a .glb file → 3D viewer in the pop-up)
                   - data-theme="dark" (optional: black top band in the pop-up)
                   - data-sketches (optional: image of sketches shown under the description, on the blue grid)
-                  - data-title-svg (optional: your lettering as an SVG instead of the text title)
+                  - data-title-svg (optional: your lettering as an SVG instead of the text title;
+                    used for the big title and the small one in the top bar)
                   - data-process (optional: process photos, comma-separated; each needs a smaller
                     "-sm" copy next to it, e.g. tool-01.webp + tool-01-sm.webp)
                   - the <img> and the caption text
@@ -168,9 +172,10 @@
                                 data-year="2025"
                                 data-model="models/tool-v2.glb"
                                 data-theme="dark"
-                                data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument.&#10;&#10;Material – Plaster.&#10;Dimensions – 24 × 16,5 × 16 cm.&#10;3D model created with RealityScan, edited with Blender."
-                                data-sketches="images/tool-sketches.svg"
-                                data-title-svg="images/titles/tool-2025-white.svg"
+                                data-description="A hybrid between the human body and an object of agricultural technology—berry-picking harvesters. This bodily-technical fusion creates the impression that the hand itself has become an instrument."
+                                data-info="Material: Plaster | Dimensions: 24 × 16,5 × 16 cm | 3D model: RealityScan, Blender"
+                                data-sketches="images/tool-sketches-v2.svg"
+                                data-title-svg="images/titles/tool.svg"
                                 data-process="images/process/tool-01.webp, images/process/tool-02.webp, images/process/tool-03.webp, images/process/tool-04.webp, images/process/tool-05.webp, images/process/tool-06.webp, images/process/tool-07.webp, images/process/tool-08.webp">
                                 <img src="images/tool-1.png" alt="Tool — plaster hand sculpture">
                                 <p class="sb-caption"><span>Tool</span><span>2025</span></p>
@@ -238,20 +243,30 @@
 
     <!-- ============ PROJECT POP-UP ============ -->
     <dialog class="project-modal" id="project-modal" aria-labelledby="modal-title">
-        <!-- Top band: title + large view (3D model or image) -->
-        <div class="modal-hero">
-            <div class="modal-top container">
-                <button class="round-btn modal-close" aria-label="Back">
-                    <img src="images/icons/back.svg" alt="" width="50" height="50">
-                </button>
-                <h2 id="modal-title" class="modal-title"></h2>
+        <!-- Sticky top bar (stays at the top while scrolling): back button + small title -->
+        <div class="modal-bar">
+            <button class="round-btn modal-close" aria-label="Back">
+                <img src="images/icons/back.svg" alt="" width="50" height="50">
+            </button>
+            <div class="modal-bar-title-wrap">
+                <p class="modal-bar-title" aria-hidden="true"></p>
             </div>
+        </div>
+
+        <!-- Large view (3D model or image) -->
+        <div class="modal-hero">
             <div class="modal-media"></div>
         </div>
 
-        <!-- Description -->
-        <div class="modal-body container">
-            <p class="modal-description"></p>
+        <!-- Big title + description on the left, info table on the right -->
+        <div class="modal-body">
+            <div class="modal-intro">
+                <div class="modal-title-wrap">
+                    <h2 id="modal-title" class="modal-title"></h2>
+                </div>
+                <p class="modal-description"></p>
+            </div>
+            <dl class="modal-info"></dl>
         </div>
 
         <!-- Sketches on the blue grid -->
@@ -262,7 +277,9 @@
 
         <!-- Process photos: slide from right to left, click to open -->
         <section class="modal-process" hidden>
-            <h3 class="svg-title svg-title--process" style="--src: url('images/titles/process.svg')"><span class="sr-only">Process</span></h3>
+            <div class="process-title-wrap">
+                <h3 class="svg-title svg-title--process" style="--src: url('images/titles/process.svg')"><span class="sr-only">Process</span></h3>
+            </div>
             <div class="process-strip">
                 <div class="process-track"></div>
             </div>

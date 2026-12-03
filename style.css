@@ -596,6 +596,7 @@ section[id] { scroll-margin-top: var(--header-h); }
    ============================================ */
 
 .project-modal {
+    --tool-pad: clamp(1.25rem, 9.67vw, 11.6rem);   /* side margins in the pop-up (185px at 1920px) */
     border: 0;
     padding: 0;
     width: 100%;
@@ -603,25 +604,44 @@ section[id] { scroll-margin-top: var(--header-h); }
     height: 100%;
     max-height: 100%;
     background: var(--bg);
-    color: var(--text);
-    overflow-y: auto;                      /* the pop-up scrolls: 3D → description → sketches */
+    color: #000;
+    overflow-y: auto;                      /* the pop-up scrolls: 3D → description → sketches → process */
 }
 
 .project-modal::backdrop { background: rgba(0, 0, 0, 0.5); }
 
-/* ---------- Top band ---------- */
+/* ---------- Sticky top bar: same frosted look as the front page header ---------- */
 
-.modal-hero { padding-top: clamp(1.25rem, 2.5vw, 2.5rem); }
-
-.modal-top {
+.modal-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: clamp(0.75rem, 1.8vw, 2.2rem);
+    padding: 1.75rem var(--tool-pad);
+    font-size: clamp(0.9rem, 1.2vw, 1.45rem);    /* same as the front page menu */
+    color: var(--blue);                          /* black in Black mode */
+    background: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
 }
 
+.modal-bar-title-wrap,
+.modal-title-wrap,
+.process-title-wrap { position: relative; width: fit-content; }
 
-.modal-title { font-size: clamp(1.3rem, 2vw, 2.4rem); }
+.modal-bar-title { --h: clamp(1.5rem, 1.93vw, 2.3rem); }   /* small "Tool" — 37px at 1920px */
+.modal-bar-title.svg-title,
+.modal-title.svg-title { --ratio: var(--title-ratio, 2.18); }   /* small "Tool" — 37px at 1920px */
 
+/* ---------- Large view (3D model or image) ---------- */
+
+/* the hero starts under the sticky bar, so the bar floats over the black band */
+.modal-hero {
+    margin-top: calc(-1 * var(--modal-bar-h, 0px));
+    padding-top: var(--modal-bar-h, 0px);
+}
 
 .modal-media {
     position: relative;
@@ -643,33 +663,68 @@ section[id] { scroll-margin-top: var(--header-h); }
     --poster-color: transparent;
 }
 
-/* Black top band (artworks with data-theme="dark", e.g. Tool) */
-.modal--dark .modal-hero { background: #000; color: #fff; }
-.modal--dark .modal-body { color: #000; }
+/* Black band (artworks with data-theme="dark", e.g. Tool) */
+.modal--dark .modal-hero { background: #000; }
 
-/* ---------- White part ---------- */
+/* Circles over the pop-up lettering (made in script.js) */
+.cursor-spot {
+    --spill: 4rem;
+    position: absolute;
+    inset: calc(-1 * var(--spill));
+    pointer-events: none;
+    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+}
+.cursor-spot-copy { position: absolute; inset: var(--spill); }
+.cursor-spot--blue  { background: var(--blue); color: #fff; }        /* black in Black mode */
+.cursor-spot--white { background: #fff; color: var(--blue); }
+
+/* ---------- Big title + description (left) and info table (right) ---------- */
 
 .modal-body {
+    display: grid;
+    grid-template-columns: 58.06% 34.26%;        /* info table starts at 58% of the width */
+    align-items: start;
+    padding: clamp(2.5rem, 5.94vw, 7.1rem) var(--tool-pad) clamp(3rem, 6.77vw, 8.1rem);
     background: #fff;
-    padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem);
-    text-align: center;
+    font-size: clamp(1rem, 1.3vw, 1.5625rem);    /* 25px at 1920px */
+    line-height: 1.2;
 }
 
-.modal-description {
-    /* your Helvetica Neue file (fonts/); missing characters such as × come from the next font */
-    font-family: 'Helvetica Neue Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+.modal-title { --h: clamp(4.5rem, 7.6vw, 9.15rem); }   /* big "Tool" — 146px at 1920px */
+
+/* artworks without SVG lettering: the title as text */
+.modal-title:not(.svg-title),
+.modal-bar-title:not(.svg-title) {
+    font-family: 'Lasmaportfolio', 'Geist', sans-serif;
     font-weight: 400;
-    max-width: 34em;
-    margin-inline: auto;
-    font-size: clamp(1rem, 1.35vw, 1.5rem);
-    line-height: 1.3;
+    line-height: 1;
+}
+.modal-title:not(.svg-title) { font-size: clamp(2.5rem, 5vw, 6rem); }
+.modal-bar-title:not(.svg-title) { font-size: 1.4em; }
+
+.modal-description {
+    max-width: 24em;
+    margin-top: clamp(1.25rem, 2.6vw, 3.1rem);
     white-space: pre-line;                 /* keeps the line breaks from the text */
 }
 
-/* ---------- SVG lettering (Tool (2025), Sketches, Process) ----------
-   The SVG is used as a stencil, so its colour comes from the text colour:
-   white on black/blue, black on white. --src is the SVG file,
-   --ratio its width / height (from the SVG's viewBox). */
+.modal-info:empty { display: none; }
+.modal-info > div {
+    padding: 0.8em 0 1.3em;
+    border-bottom: 1px solid #2b2b2b;
+}
+.modal-info > div:first-child { padding-top: 0; }
+.modal-info > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.modal-info dt {
+    font-size: 0.8em;                      /* 20px at 1920px */
+    color: #898989;
+    text-transform: uppercase;
+}
+.modal-info dd { margin-top: 0.45em; }
+
+/* ---------- SVG lettering (Tool, Sketches, Process) ----------
+   The SVG is used as a stencil, so its colour comes from the text colour.
+   --src is the SVG file, --ratio its width / height (set by script.js for titles). */
 .svg-title {
     display: block;
     height: var(--h, 2rem);
@@ -679,9 +734,8 @@ section[id] { scroll-margin-top: var(--header-h); }
     mask: var(--src) no-repeat center / contain;
 }
 
-.modal-title.svg-title { --ratio: 221.09 / 39.96; --h: clamp(1.4rem, 2.3vw, 2.6rem); }
-.svg-title--sketches   { --ratio: 169.59 / 39.72; --h: clamp(2rem, 3.4vw, 3.8rem); margin-inline: auto; }
-.svg-title--process    { --ratio: 180.1 / 51.33; --h: clamp(2.4rem, 4vw, 4.6rem); margin-inline: auto; }
+.svg-title--sketches   { --ratio: 169.59 / 39.72; margin-inline: auto; }
+.svg-title--process    { --ratio: 180.1 / 51.33; --h: clamp(2rem, 2.66vw, 3.2rem); }
 
 /* text hidden visually but read by screen readers */
 .sr-only {
@@ -693,19 +747,32 @@ section[id] { scroll-margin-top: var(--header-h); }
     white-space: nowrap;
 }
 
-/* ---------- Sketches on the blue grid ---------- */
+/* ---------- Sketches on the blue grid ----------
+   A box with 19 grid squares across (--sq = one square, set by script.js).
+   Everything inside is sized in squares, so it keeps the design's proportions. */
 
 .modal-sketches {
-    background: #fff url('images/grid.svg') top center / 100% auto repeat-y;
+    --sq: 81.58px;
+    --line: rgba(0, 0, 255, 0.4);
+    margin-inline: var(--tool-pad);
+    padding-top: max(calc(var(--sq) * 1.23), 2rem);
+    background-color: #fff;
+    background-image:
+        linear-gradient(to right, var(--line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: var(--sq) var(--sq);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
     color: #000;
-    padding: clamp(3rem, 6vw, 6rem) var(--pad) clamp(3rem, 6vw, 6rem);
-    text-align: center;
 }
 
+.modal-sketches .svg-title--sketches { --h: max(calc(var(--sq) * 0.56), 1.6rem); }   /* never tiny on phones */
+
 .modal-sketches img {
-    width: min(100%, 980px);
+    display: block;
+    width: 86.3%;
     height: auto;
-    margin: clamp(1.5rem, 3vw, 3rem) auto 0;
+    margin: calc(var(--sq) * 0.66) 0 calc(var(--sq) * 1.6) 8.6%;
 }
 
 /* ---------- Process: blue band with sliding photos ---------- */
@@ -714,9 +781,11 @@ section[id] { scroll-margin-top: var(--header-h); }
     background: var(--blue);
     color: #fff;
     min-height: 100svh;                   /* the Process section fills one screen */
-    padding-top: 6svh;
+    padding-top: clamp(2.5rem, 5.2vw, 6.25rem);
     padding-bottom: 7svh;
 }
+
+.process-title-wrap { margin-inline: auto; }
 
 .process-strip {
     margin-top: 6svh;
@@ -821,8 +890,15 @@ section[id] { scroll-margin-top: var(--header-h); }
     .about-body br { display: none; }   /* let the text wrap naturally */
 }
 
+/* Pop-up on tablets and phones: info table goes under the description */
+@media (max-width: 900px) {
+    .modal-body { grid-template-columns: 1fr; }
+    .modal-info { margin-top: 2.5rem; }
+}
+
 @media (max-width: 700px) {
     .site-header { padding-block: 1.5rem; }
+    .modal-bar { padding-block: 1.5rem; }
     .nav { --nav-gap: 1.25rem; }
     .about-pills { gap: 0.75em 0.75em; }
 }

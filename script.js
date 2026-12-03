@@ -8,7 +8,7 @@ setHeaderHeight();
 new ResizeObserver(setHeaderHeight).observe(siteHeader);
 
 // ============================================
-// Cursor circles (header menu + footer logo): a circle follows the cursor
+// Cursor circles (header logo + menu, footer logo, project pop-up titles): a circle follows the cursor
 // and whatever it covers changes colour (colours are in style.css:
 // .nav-spot and .footer-spot). Only with a mouse/trackpad; no animation
 // for people who turned on "reduce motion".
@@ -16,7 +16,8 @@ new ResizeObserver(setHeaderHeight).observe(siteHeader);
 const CIRCLE_SPEED = 0.2;   // how quickly the circle catches up (0–1)
 
 function cursorCircle(area, spotClass, copyClass, radius) {
-    if (!area || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const none = { refresh() {} };
+    if (!area || !matchMedia('(hover: hover) and (pointer: fine)').matches) return none;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const spot = document.createElement('div');
@@ -24,9 +25,14 @@ function cursorCircle(area, spotClass, copyClass, radius) {
     spot.setAttribute('aria-hidden', 'true');
     const copy = document.createElement('div');
     copy.className = copyClass;
-    copy.innerHTML = area.innerHTML;
-    copy.querySelectorAll('a').forEach(a => a.removeAttribute('href'));  // copy is just a picture
     spot.append(copy);
+    // the copy is just a picture of what's in the area (no links, no duplicate ids)
+    const refresh = () => {
+        copy.replaceChildren(...[...area.children].filter(c => c !== spot).map(c => c.cloneNode(true)));
+        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        copy.querySelectorAll('a[href]').forEach(a => a.removeAttribute('href'));
+    };
+    refresh();
     area.append(spot);
     area.classList.add('has-spot');
 
@@ -51,6 +57,7 @@ function cursorCircle(area, spotClass, copyClass, radius) {
         run();
     });
     area.addEventListener('pointerleave', () => { inside = false; tr = 0; run(); });
+    return { refresh };
 }
 
 // Header menu: circle = 2.2 × the menu text size
@@ -212,6 +219,34 @@ const VIEWER_LOOK = {
 
 const modal = document.getElementById('project-modal');
 const modalTitle = modal.querySelector('.modal-title');
+const modalBar = modal.querySelector('.modal-bar');
+const modalBarTitle = modal.querySelector('.modal-bar-title');
+const modalInfo = modal.querySelector('.modal-info');
+
+// Sticky top bar height → --modal-bar-h (the black band starts under the bar)
+new ResizeObserver(() => modal.style.setProperty('--modal-bar-h', `${modalBar.offsetHeight}px`)).observe(modalBar);
+
+// Circles on the pop-up lettering (same effect as the front page header)
+const barTitleCircle = cursorCircle(modal.querySelector('.modal-bar-title-wrap'),
+    'cursor-spot cursor-spot--blue', 'cursor-spot-copy',
+    () => parseFloat(getComputedStyle(modalBar).fontSize) * 2.2 / 2);
+const titleCircle = cursorCircle(modal.querySelector('.modal-title-wrap'),
+    'cursor-spot cursor-spot--blue', 'cursor-spot-copy',
+    () => modalTitle.offsetHeight * 0.9 / 2);
+cursorCircle(modal.querySelector('.process-title-wrap'),
+    'cursor-spot cursor-spot--white', 'cursor-spot-copy',
+    () => modal.querySelector('.svg-title--process').offsetHeight * 1.4 / 2);
+
+// Width ÷ height of each title SVG (read from its viewBox), so the lettering keeps its shape
+const titleRatios = new Map();
+function setTitleRatio(src) {
+    const apply = (r) => modal.style.setProperty('--title-ratio', r);
+    if (titleRatios.has(src)) return apply(titleRatios.get(src));
+    fetch(src).then(r => r.text()).then(svg => {
+        const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1]?.trim().split(/[\s,]+/).map(Number);
+        if (vb && vb[2] && vb[3]) { titleRatios.set(src, vb[2] / vb[3]); apply(vb[2] / vb[3]); }
+    }).catch(() => {});
+}
 const modalSketches = modal.querySelector('.modal-sketches');
 const modalProcess = modal.querySelector('.modal-process');
 const processTrack = modal.querySelector('.process-track');
@@ -226,16 +261,33 @@ function openProject(card) {
     const activeImg = card.querySelector('img');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
-    // Title: your SVG lettering if the artwork has one, otherwise plain text
-    const titleText = year ? `${title} (${year})` : title;
-    modalTitle.classList.toggle('svg-title', !!titleSvg);
-    if (titleSvg) {
-        modalTitle.style.setProperty('--src', `url("${titleSvg}")`);
-        modalTitle.innerHTML = `<span class="sr-only">${titleText}</span>`;
-    } else {
-        modalTitle.style.removeProperty('--src');
-        modalTitle.textContent = titleText;
-    }
+    // Titles (big one + small one in the top bar): your SVG lettering if the artwork has one,
+    // otherwise plain text
+    [modalTitle, modalBarTitle].forEach(el => {
+        el.classList.toggle('svg-title', !!titleSvg);
+        if (titleSvg) {
+            el.style.setProperty('--src', `url("${titleSvg}")`);
+            el.innerHTML = `<span class="sr-only">${title}</span>`;
+        } else {
+            el.style.removeProperty('--src');
+            el.textContent = title;
+        }
+    });
+    if (titleSvg) setTitleRatio(titleSvg);
+    barTitleCircle.refresh();
+    titleCircle.refresh();
+
+    // Info table on the right: data-info="Label: value | Label: value", then the year
+    const rows = (card.dataset.info || '').split('|').map(s => s.trim()).filter(Boolean)
+        .map(s => { const i = s.indexOf(':'); return i < 0 ? ['', s] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
+    if (year) rows.push(['Year', year]);
+    modalInfo.replaceChildren(...rows.map(([label, value]) => {
+        const row = document.createElement('div');
+        row.innerHTML = '<dt></dt><dd></dd>';
+        row.querySelector('dt').textContent = label;
+        row.querySelector('dd').textContent = value;
+        return row;
+    }));
 
     buildProcess(process, title);
 
@@ -286,17 +338,17 @@ function openProject(card) {
 }
 
 // ---------- Grid behind the sketches ----------
-// The grid squares scale with the page width (the SVG is 19.5 squares wide).
-// The section height is rounded up to whole squares, so the grid always ends on
-// a full line right before the Process section — on any screen size.
-const GRID_SQUARE = 101.23 / 1975.21;    // one square, as a share of the width (from grid.svg)
+// The box is 19 grid squares wide (as in the design). Its height is rounded up to
+// whole squares, so the grid always ends on a full line — on any screen size.
+const GRID_COLUMNS = 19;
 
 function fitGrid() {
     if (modalSketches.hidden) return;
+    const square = modalSketches.clientWidth / GRID_COLUMNS;
+    modalSketches.style.setProperty('--sq', `${square}px`);
     modalSketches.style.height = 'auto';
-    const square = modalSketches.clientWidth * GRID_SQUARE;
-    const rows = Math.ceil(modalSketches.offsetHeight / square - 0.01);
-    modalSketches.style.height = `${rows * square}px`;
+    const rows = Math.ceil((modalSketches.offsetHeight - 1) / square - 0.01);
+    modalSketches.style.height = `${rows * square + 1}px`;
 }
 
 new ResizeObserver(() => { if (modal.open) fitGrid(); }).observe(modal);
