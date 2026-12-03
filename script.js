@@ -141,20 +141,21 @@ if (!reduceMotion && frames.length > 1) {
 // ============================================
 // 1. WORKS — endless row of cards gliding right → left.
 //    The cards are repeated so the row never runs out; it pauses while the
-//    mouse is over it. Click (or Enter) on a card opens its pop-up.
+//    mouse is over it, and on phones it can be swiped. Click (or Enter) on a
+//    card opens its pop-up.
 //    Speed: WORKS_SPEED pixels per second.
 // ============================================
 const WORKS_SPEED = 45;
 const worksStrip = document.querySelector('.works-strip');
 const worksTrack = document.querySelector('.works-track');
 const worksCards = [...worksTrack.children];
-const stillMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let setWidth = 0;        // width of one full set of cards (incl. one gap)
+let offset = 0;          // how far the row has moved left, in pixels
 
 function fillWorks() {
     worksTrack.querySelectorAll('.is-copy').forEach(el => el.remove());
-    if (stillMotion) return;
     const gap = parseFloat(getComputedStyle(worksTrack).columnGap) || 0;
-    const setWidth = worksTrack.scrollWidth + gap - parseFloat(getComputedStyle(worksTrack).paddingLeft) * 2;
+    setWidth = worksTrack.scrollWidth + gap - parseFloat(getComputedStyle(worksTrack).paddingLeft) * 2;
     // enough copies to cover the screen while the first set slides out
     const copies = Math.ceil(worksStrip.clientWidth / setWidth) + 1;
     for (let k = 0; k < copies; k++) {
@@ -166,12 +167,10 @@ function fillWorks() {
             worksTrack.appendChild(copy);
         });
     }
-    worksTrack.style.setProperty('--shift', `${setWidth}px`);
-    worksTrack.style.setProperty('--duration', `${setWidth / WORKS_SPEED}s`);
     playWorkVideos(worksVisible);
 }
 
-// videos play only while the row is on screen
+// videos play (and the row moves) only while the row is on screen
 let worksVisible = false;
 function playWorkVideos(on) {
     worksTrack.querySelectorAll('video').forEach(v => {
@@ -181,6 +180,7 @@ function playWorkVideos(on) {
 new IntersectionObserver(([entry]) => {
     worksVisible = entry.isIntersecting;
     playWorkVideos(worksVisible);
+    if (worksVisible) startWorks();
 }).observe(worksStrip);
 
 let worksWidth = 0;
@@ -190,8 +190,41 @@ new ResizeObserver(() => {
     fillWorks();
 }).observe(worksStrip);
 
+// Moving the row. It stops while the mouse is over it or a card has
+// keyboard focus; on phones a finger can drag it, then it carries on.
+let mouseOver = false, dragging = false, dragX = 0, dragStart = 0, dragged = false;
+let lastTime = 0, worksFrame = 0;
+function moveWorks(time) {
+    const dt = lastTime ? Math.min(time - lastTime, 100) / 1000 : 0;
+    lastTime = time;
+    const paused = mouseOver || dragging || worksStrip.contains(document.activeElement);
+    if (!paused) offset += WORKS_SPEED * dt;
+    if (setWidth) offset = ((offset % setWidth) + setWidth) % setWidth;
+    worksTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
+    worksFrame = worksVisible ? requestAnimationFrame(moveWorks) : 0;
+    if (!worksFrame) lastTime = 0;
+}
+function startWorks() { if (!worksFrame) worksFrame = requestAnimationFrame(moveWorks); }
+
+worksStrip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mouseOver = true; });
+worksStrip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mouseOver = false; });
+worksStrip.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    dragging = true; dragged = false;
+    dragX = e.clientX; dragStart = offset;
+});
+worksStrip.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 6) dragged = true;
+    offset = dragStart - dx;
+});
+['pointerup', 'pointercancel'].forEach(type =>
+    worksStrip.addEventListener(type, () => { dragging = false; }));
+
 // open the pop-up (copies open the same artwork)
 worksTrack.addEventListener('click', e => {
+    if (dragged) { dragged = false; return; }   // it was a swipe, not a tap
     const card = e.target.closest('.artwork');
     if (card) showWork(card);
 });

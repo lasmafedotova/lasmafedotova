@@ -309,8 +309,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 /* ============================================
    WORKS — endless row of cards gliding right → left
-   (script.js repeats the cards so the row never runs out; --shift and
-   --duration are set there). Sizes match the design at ~1700px wide.
+   (script.js repeats the cards so the row never runs out and moves it;
+   on phones it can also be swiped). Sizes match the design at ~1700px wide.
    ============================================ */
 
 .works {
@@ -331,6 +331,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     margin-top: clamp(2.5rem, 3.6vw, 4.5rem);
     margin-inline: calc(-1 * var(--pad));   /* full width of the screen */
     overflow: hidden;
+    touch-action: pan-y;                    /* page still scrolls up/down over the row */
 }
 
 .works-track {
@@ -338,16 +339,7 @@ section[id] { scroll-margin-top: var(--header-h); }
     gap: var(--gap);
     width: max-content;
     padding-inline: var(--gap);
-    animation: works-slide var(--duration, 40s) linear infinite;
-}
-
-/* stop while the mouse is over a card or a card has keyboard focus */
-.works-strip:hover .works-track,
-.works-strip:focus-within .works-track { animation-play-state: paused; }
-
-@keyframes works-slide {
-    from { transform: translateX(0); }
-    to   { transform: translateX(calc(-1 * var(--shift, 50%))); }
+    will-change: transform;
 }
 
 .artwork {
@@ -364,6 +356,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 .work-media img,
 .work-media video {
+    -webkit-user-drag: none;
+    user-select: none;
     display: block;
     width: 100%;
     height: 100%;
@@ -394,11 +388,6 @@ section[id] { scroll-margin-top: var(--header-h); }
     line-height: 1;
 }
 
-/* people who turned off animations: a still row you can scroll sideways */
-@media (prefers-reduced-motion: reduce) {
-    .works-strip { overflow-x: auto; }
-    .works-track { animation: none; }
-}
 
 /* Arrow buttons (also used for "Back" in the pop-up) */
 .round-btn {
