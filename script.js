@@ -371,7 +371,10 @@ function openProject(card) {
     } else if (card.dataset.vimeo) {
         // full video from Vimeo (with sound and controls)
         const frame = document.createElement('iframe');
-        frame.src = `https://player.vimeo.com/video/${card.dataset.vimeo}?autopause=0&dnt=1&title=0&byline=0&portrait=0`;
+        // data-vimeo-h = the private key from an "Unlisted" video's embed code (?h=…)
+        const key = card.dataset.vimeoH ? `h=${card.dataset.vimeoH}&` : '';
+        frame.src = `https://player.vimeo.com/video/${card.dataset.vimeo}?${key}autopause=0&dnt=1&title=0&byline=0&portrait=0`;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';   // lets Vimeo see the video is on your site
         frame.title = title;
         frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
         frame.setAttribute('allowfullscreen', '');
