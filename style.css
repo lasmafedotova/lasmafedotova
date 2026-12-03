@@ -569,12 +569,12 @@ section[id] { scroll-margin-top: var(--header-h); }
 .modal-vimeo { z-index: 1; }
 
 /* Full video from Vimeo: as large as fits, 16:9, centred */
-.modal-media:has(.modal-vimeo) { height: min(72vh, 56.25vw); }   /* band no taller than the video */
+.modal-media:has(.modal-vimeo) { height: 56.25vw; }   /* video fills the full width: no band beside it */
 .modal-vimeo {
     position: absolute;
     inset: 0;
     margin: auto;
-    width: min(100%, (min(72vh, 95vw)) * 16 / 9);
+    width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;
     max-height: 100%;
