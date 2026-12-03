@@ -20,11 +20,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=17" defer></script>
+    <script src="script.js?v=18" defer></script>
 </head>
 <body>
 
@@ -132,13 +132,13 @@
             </div>
         </section>
 
-        <!-- ============ WORKS — SKETCHBOOK ============ -->
+        <!-- ============ WORKS ============ -->
         <section class="works container" id="works">
-            <h2 class="section-label">WORKS</h2>
+            <h2 class="section-label works-label">WORKS</h2>
 
             <!--
-                HOW TO ADD AN ARTWORK (one artwork = one page):
-                Copy one <div class="sb-leaf"> … </div> block (the ones with an <article>) and change:
+                HOW TO ADD AN ARTWORK (one artwork = one card in the sliding row):
+                Copy one <article class="artwork"> … </article> block below and change:
                   - data-title, data-year, data-description  → shown in the pop-up
                   - data-info (optional: the table on the right of the pop-up, "Label: value" pairs
                     separated by | , e.g. data-info="Material: Plaster | Dimensions: 24 × 16 cm".
@@ -153,27 +153,18 @@
                     used for the big title and the small one in the top bar)
                   - data-process (optional: process photos, comma-separated; each needs a smaller
                     "-sm" copy next to it, e.g. tool-01.webp + tool-01-sm.webp)
-                  - the <img> and the caption text
-                Pages appear in the same order as in this file. The script numbers them automatically.
+                  - the picture: <img src="…"> or a looping <video src="…mp4" poster="…jpg" muted loop playsinline>
+                    (with a video, data-poster="…" is the picture used in the pop-up while a 3D model loads)
+                  - the caption: the lettering file in --src (--ratio = its viewBox width / height,
+                    --w = its viewBox width, which sets its size) and the year
+                Cards appear in the same order as in this file.
             -->
-            <div class="sketchbook-wrap">
-                <div class="sketchbook" id="sketchbook" aria-label="Sketchbook with artworks. Use the arrows to turn pages.">
-
-                    <!-- Last page (seen when every page has been turned) -->
-                    <div class="sb-backboard" aria-hidden="true"></div>
-
-                    <!-- Cover -->
-                    <div class="sb-leaf sb-cover">
-                        <div class="sb-face sb-front">
-                            <img class="sb-cover-photo" src="images/sketchbook/cover-full.webp" alt="" width="912" height="644">
-                        </div>
-                        <div class="sb-face sb-back"></div>
-                    </div>
-
-                    <!-- Page 1 -->
-                    <div class="sb-leaf">
-                        <div class="sb-face sb-front">
-                            <article class="artwork"
+            <!-- Endless row of works, gliding right → left (script.js repeats it to fill the screen).
+                 Each card: a picture (<img>) or a looping video (<video>), then the lettering + year.
+                 For a video card, data-poster is the picture shown in the pop-up while the 3D model loads. -->
+            <div class="works-strip">
+                <div class="works-track">
+                    <article class="artwork" tabindex="0" role="button" aria-label="Tool, 2025"
                                 data-title="Tool"
                                 data-year="2025"
                                 data-model="models/tool-v2.glb"
@@ -182,55 +173,73 @@
                                 data-info="Material: Plaster | Dimensions: 24 × 16,5 × 16 cm | 3D model: RealityScan, Blender"
                                 data-sketches="images/tool-sketches-v3.svg"
                                 data-title-svg="images/titles/tool.svg"
-                                data-process="images/process/tool-01.webp, images/process/tool-02.webp, images/process/tool-03.webp, images/process/tool-04.webp, images/process/tool-05.webp, images/process/tool-06.webp, images/process/tool-07.webp, images/process/tool-08.webp">
-                                <img src="images/tool-1.png" alt="Tool — plaster hand sculpture">
-                                <p class="sb-caption"><span>Tool</span><span>2025</span></p>
-                            </article>
+                                data-process="images/process/tool-01.webp, images/process/tool-02.webp, images/process/tool-03.webp, images/process/tool-04.webp, images/process/tool-05.webp, images/process/tool-06.webp, images/process/tool-07.webp, images/process/tool-08.webp"
+                                data-poster="images/tool-1.png">
+                        <div class="work-media" style="background:#000">
+                            <video src="videos/tool-loop.mp4" poster="videos/tool-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
                         </div>
-                        <div class="sb-face sb-back"></div>
-                    </div>
+                        <p class="work-caption">
+                            <span class="work-title svg-title" style="--src: url('images/titles/tool.svg'); --ratio: 318.97 / 146.45; --w: 45"></span>
+                            <span class="work-year">2025</span>
+                        </p>
+                    </article>
 
-                    <!-- Page 2 -->
-                    <div class="sb-leaf">
-                        <div class="sb-face sb-front">
-                            <article class="artwork"
+                    <article class="artwork" tabindex="0" role="button" aria-label="Latvian sayings, 2024"
                                 data-title="Latvian sayings"
                                 data-year="2024"
+                                data-title-svg="images/titles/latvian-sayings.svg"
                                 data-description="">
-                                <img src="images/latvian-sayings-1.png" alt="Latvian sayings — line drawing of a herring in a fur coat">
-                                <p class="sb-caption"><span>Latvian sayings</span><span>2024</span></p>
-                            </article>
+                        <div class="work-media">
+                            <img src="images/latvian-sayings-1.png" alt="Latvian sayings — line drawing of a herring in a fur coat">
                         </div>
-                        <div class="sb-face sb-back"></div>
-                    </div>
+                        <p class="work-caption">
+                            <span class="work-title svg-title" style="--src: url('images/titles/latvian-sayings.svg'); --ratio: 170.49 / 31.15; --w: 170.49"></span>
+                            <span class="work-year">2024</span>
+                        </p>
+                    </article>
 
-                    <!-- Page 3 -->
-                    <div class="sb-leaf">
-                        <div class="sb-face sb-front">
-                            <article class="artwork"
+                    <article class="artwork" tabindex="0" role="button" aria-label="Precipitation amount deviation, 2025"
                                 data-title="Precipitation amount deviation"
                                 data-year="2025"
+                                data-title-svg="images/titles/precipitation.svg"
+                                data-theme="dark"
                                 data-description="">
-                                <img src="images/precipitation-1.png" alt="Precipitation amount deviation — turquoise data sculpture">
-                                <p class="sb-caption"><span>Precipitation amount deviation</span><span>2025</span></p>
-                            </article>
+                        <div class="work-media" style="background:#000">
+                            <video src="videos/precipitation-loop.mp4" poster="videos/precipitation-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
                         </div>
-                        <div class="sb-face sb-back"></div>
-                    </div>
+                        <p class="work-caption">
+                            <span class="work-title svg-title" style="--src: url('images/titles/precipitation.svg'); --ratio: 363.06 / 30.15; --w: 363.06"></span>
+                            <span class="work-year">2025</span>
+                        </p>
+                    </article>
 
-                    <!-- Spiral binding (drawn on top of everything) -->
-                    <div class="sb-spiral" aria-hidden="true"></div>
+                    <article class="artwork" tabindex="0" role="button" aria-label="Abyss, 2026"
+                                data-title="Abyss"
+                                data-year="2026"
+                                data-title-svg="images/titles/abyss.svg"
+                                data-description="">
+                        <div class="work-media" style="background:#00069c">
+                            <video src="videos/abyss-loop.mp4" poster="videos/abyss-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+                        </div>
+                        <p class="work-caption">
+                            <span class="work-title svg-title" style="--src: url('images/titles/abyss.svg'); --ratio: 58.46 / 32.39; --w: 58.46"></span>
+                            <span class="work-year">2026</span>
+                        </p>
+                    </article>
+
+                    <article class="artwork" tabindex="0" role="button" aria-label="Labyrinth, 2025"
+                                data-title="Labyrinth"
+                                data-year="2025"
+                                data-title-svg="images/titles/labyrinth.svg"
+                                data-description="">
+                        <!-- no picture yet: plain black card (add an <img> or <video> here later) -->
+                        <div class="work-media" style="background:#000"></div>
+                        <p class="work-caption">
+                            <span class="work-title svg-title" style="--src: url('images/titles/labyrinth.svg'); --ratio: 104.07 / 32.14; --w: 104.07"></span>
+                            <span class="work-year">2025</span>
+                        </p>
+                    </article>
                 </div>
-            </div>
-
-            <div class="sb-controls">
-                <button class="round-btn sb-prev" aria-label="Previous page">
-                    <img src="images/icons/back.svg" alt="" width="50" height="50">
-                </button>
-                <span class="sb-status" aria-live="polite">Open the sketchbook</span>
-                <button class="round-btn sb-next" aria-label="Next page">
-                    <img src="images/icons/next.svg" alt="" width="50" height="50">
-                </button>
             </div>
         </section>
     </main>

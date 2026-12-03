@@ -135,93 +135,69 @@ if (!reduceMotion && frames.length > 1) {
 }
 
 // ============================================
-// 1. SKETCHBOOK — turn pages with the arrows, by clicking the
-//    right/left page, with the keyboard (← →) or by swiping on a phone.
-//    Clicking the artwork on the open page opens the pop-up.
+// 1. WORKS — endless row of cards gliding right → left.
+//    The cards are repeated so the row never runs out; it pauses while the
+//    mouse is over it. Click (or Enter) on a card opens its pop-up.
+//    Speed: WORKS_SPEED pixels per second.
 // ============================================
-const book = document.getElementById('sketchbook');
-const leaves = [...book.querySelectorAll('.sb-leaf')];      // [cover, page 1, page 2, …]
-const prevBtn = document.querySelector('.sb-prev');
-const nextBtn = document.querySelector('.sb-next');
-const status = document.querySelector('.sb-status');
-const lastPage = leaves.length - 1;
-let turned = 0;            // how many sheets have been turned (0 = closed)
+const WORKS_SPEED = 45;
+const worksStrip = document.querySelector('.works-strip');
+const worksTrack = document.querySelector('.works-track');
+const worksCards = [...worksTrack.children];
+const stillMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function renderBook(animating) {
-    leaves.forEach((leaf, i) => {
-        const isTurned = i < turned;
-        leaf.classList.toggle('is-turned', isTurned);
-        // stacking: the sheet on top of each pile must be drawn in front
-        leaf.style.zIndex = leaf === animating ? 100 : (isTurned ? i + 1 : leaves.length - i);
-        leaf.setAttribute('aria-hidden', i === turned ? 'false' : 'true');
+function fillWorks() {
+    worksTrack.querySelectorAll('.is-copy').forEach(el => el.remove());
+    if (stillMotion) return;
+    const gap = parseFloat(getComputedStyle(worksTrack).columnGap) || 0;
+    const setWidth = worksTrack.scrollWidth + gap - parseFloat(getComputedStyle(worksTrack).paddingLeft) * 2;
+    // enough copies to cover the screen while the first set slides out
+    const copies = Math.ceil(worksStrip.clientWidth / setWidth) + 1;
+    for (let k = 0; k < copies; k++) {
+        worksCards.forEach(card => {
+            const copy = card.cloneNode(true);
+            copy.classList.add('is-copy');
+            copy.setAttribute('aria-hidden', 'true');
+            copy.tabIndex = -1;
+            worksTrack.appendChild(copy);
+        });
+    }
+    worksTrack.style.setProperty('--shift', `${setWidth}px`);
+    worksTrack.style.setProperty('--duration', `${setWidth / WORKS_SPEED}s`);
+    playWorkVideos(worksVisible);
+}
+
+// videos play only while the row is on screen
+let worksVisible = false;
+function playWorkVideos(on) {
+    worksTrack.querySelectorAll('video').forEach(v => {
+        if (on) v.play().catch(() => {}); else v.pause();
     });
-    book.classList.toggle('is-open', turned > 0);
-    prevBtn.disabled = turned === 0;
-    nextBtn.disabled = turned >= lastPage;
-    status.textContent = turned === 0 ? 'Open the sketchbook' : `${turned} / ${lastPage}`;
 }
+new IntersectionObserver(([entry]) => {
+    worksVisible = entry.isIntersecting;
+    playWorkVideos(worksVisible);
+}).observe(worksStrip);
 
-function turnTo(n) {
-    n = Math.max(0, Math.min(lastPage, n));
-    if (n === turned) return;
-    const moving = leaves[n > turned ? turned : turned - 1];   // the sheet that swings over
-    turned = n;
-    renderBook(moving);
-    const done = (e) => {
-        if (e.target !== moving || e.propertyName !== 'transform') return;   // ignore hover effects inside
-        moving.removeEventListener('transitionend', done);
-        renderBook();
-    };
-    moving.addEventListener('transitionend', done);
-}
+let worksWidth = 0;
+new ResizeObserver(() => {
+    if (worksStrip.clientWidth === worksWidth) return;
+    worksWidth = worksStrip.clientWidth;
+    fillWorks();
+}).observe(worksStrip);
 
-const nextPage = () => turnTo(turned + 1);
-const prevPage = () => turnTo(turned - 1);
-
-prevBtn.addEventListener('click', prevPage);
-nextBtn.addEventListener('click', nextPage);
-
-// Click: the artwork opens the pop-up; anywhere else on the right turns forward, on the left turns back
-let ignoreClick = false;
-book.addEventListener('click', (e) => {
-    if (ignoreClick) { ignoreClick = false; return; }
-    const art = e.target.closest('.artwork');
-    if (art && e.target.tagName === 'IMG' && art.closest('.sb-leaf') === leaves[turned]) {
-        showWork(art);
-        return;
-    }
-    const r = book.getBoundingClientRect();
-    if (e.clientX > r.left + r.width / 2) nextPage(); else prevPage();
+// open the pop-up (copies open the same artwork)
+worksTrack.addEventListener('click', e => {
+    const card = e.target.closest('.artwork');
+    if (card) showWork(card);
 });
-
-// Swipe on phones / tablets
-let touchX = null, touchY = null;
-book.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
-book.addEventListener('touchend', (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    const dy = e.changedTouches[0].clientY - touchY;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        ignoreClick = true;                 // a swipe shouldn't also count as a click
-        dx < 0 ? nextPage() : prevPage();
-    }
-    touchX = null;
+worksTrack.addEventListener('keydown', e => {
+    const card = e.target.closest('.artwork');
+    if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showWork(card); }
 });
-
-// Keyboard arrows, while the sketchbook is on screen
-let bookVisible = false;
-new IntersectionObserver(([entry]) => { bookVisible = entry.isIntersecting; }, { threshold: 0.4 }).observe(book);
-document.addEventListener('keydown', (e) => {
-    if (!bookVisible || document.getElementById('project-modal').open) return;
-    if (e.key === 'ArrowRight') nextPage();
-    if (e.key === 'ArrowLeft') prevPage();
-});
-
-renderBook();
-
 
 // ============================================
-// 2. PROJECT POP-UP — opens when an artwork in the sketchbook is clicked
+// 2. PROJECT POP-UP — opens when an artwork card is clicked
 //    If the artwork has data-model="models/xxx.glb", the pop-up shows the 3D viewer.
 // ============================================
 // 3D model lighting. Tweak these numbers to taste:
@@ -286,7 +262,10 @@ function openProject(card) {
     const titleSvg = card.dataset.titleSvg && fromRoot(card.dataset.titleSvg);
     const process = card.dataset.process;
     let pendingViewer = null;
-    const activeImg = card.querySelector('img');
+    const activeImg = card.querySelector('.work-media img');
+    const activeVideo = card.querySelector('.work-media video');
+    // picture shown while a 3D model loads: data-poster, otherwise the card's picture
+    const posterSrc = card.dataset.poster || activeImg?.getAttribute('src');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
     // Titles (big one + small one in the top bar): your SVG lettering if the artwork has one,
@@ -327,11 +306,11 @@ function openProject(card) {
     }
     modalText.textContent = description || '';
     modalMedia.innerHTML = '';
-    modalMedia.style.backgroundImage = '';
+    modalMedia.style.background = '';
 
     if (model) {
         // Show the artwork image until the 3D model has loaded
-        if (activeImg) modalMedia.style.backgroundImage = `url("${fromRoot(activeImg.getAttribute('src'))}")`;
+        if (posterSrc) modalMedia.style.backgroundImage = `url("${fromRoot(posterSrc)}")`;
         const viewer = document.createElement('model-viewer');
         viewer.setAttribute('src', model);
         viewer.setAttribute('alt', `3D model: ${title}`);
@@ -345,6 +324,15 @@ function openProject(card) {
             viewer.updateFraming?.();   // re-center now that the model and pop-up size are known
         });
         pendingViewer = viewer;
+    } else if (activeVideo) {
+        // looping video, large
+        const video = document.createElement('video');
+        video.src = fromRoot(activeVideo.getAttribute('src'));
+        video.poster = fromRoot(activeVideo.getAttribute('poster'));
+        Object.assign(video, { muted: true, loop: true, playsInline: true, autoplay: true });
+        video.setAttribute('aria-label', title);
+        modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
+        modalMedia.appendChild(video);
     } else if (activeImg) {
         const copy = activeImg.cloneNode();
         copy.src = fromRoot(activeImg.getAttribute('src'));   // full address
@@ -536,7 +524,7 @@ function currentWork() {
     return m ? decodeURIComponent(m[1]) : null;
 }
 
-// open an artwork from the sketchbook and change the address
+// open an artwork from the Works row and change the address
 function showWork(card) {
     openProject(card);
     history.pushState({ work: slugOf(card) }, '', fromRoot(`works/${slugOf(card)}`));
