@@ -428,6 +428,19 @@ function openProject(card) {
         modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
         addBandVideo(card);
         modalMedia.appendChild(video);
+    } else if (card.dataset.heroSlides) {
+        // data-hero-slides="a.svg, b.svg, c.svg": drawings take turns at the top (white on black)
+        const slides = document.createElement('div');
+        slides.className = 'modal-slides';
+        card.dataset.heroSlides.split(',').map(s => s.trim()).filter(Boolean).forEach((src, i, all) => {
+            const img = document.createElement('img');
+            img.src = fromRoot(src);
+            img.alt = i ? '' : title;
+            img.style.animationDuration = `${all.length * 3}s`;          // 3 seconds each
+            img.style.animationDelay = `${-(all.length - i) * 3}s`;
+            slides.appendChild(img);
+        });
+        modalMedia.appendChild(slides);
     } else if (activeImg) {
         const copy = activeImg.cloneNode();
         copy.src = fromRoot(activeImg.getAttribute('src'));   // full address

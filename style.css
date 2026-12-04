@@ -587,6 +587,19 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 /* Black band (artworks with data-theme="dark", e.g. Tool) */
 .modal--dark .modal-hero { background: var(--band, #000); }   /* data-band-color can change it */
+/* Drawings taking turns at the top (data-hero-slides, e.g. Latvian sayings):
+   black lines become white on the black band */
+.modal-slides { position: absolute; inset: 0; }
+.modal-media .modal-slides img {
+    position: absolute;
+    inset: 12% 0;
+    width: 100%;
+    height: 76%;
+    object-fit: contain;
+    filter: invert(1) brightness(1.17);   /* pure white lines */
+    opacity: 0;
+    animation: work-slide 9s infinite;
+}
 
 /* Circles over the pop-up lettering (made in script.js): a disc behind the
    lettering follows the cursor, and the letters turn another colour where the
