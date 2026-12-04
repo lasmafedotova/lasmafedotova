@@ -570,6 +570,9 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 /* Full video from Vimeo: as large as fits, 16:9, centred */
 .modal-media:has(.modal-vimeo) { height: 56.25vw; }   /* video fills the full width: no band beside it */
+/* data-video-fit="inset": the video sits smaller inside the black band, like the 3D models */
+.modal-media:has(.modal-vimeo--inset) { height: min(72vh, 56.25vw); }
+.modal-vimeo.modal-vimeo--inset { width: min(100%, min(72vh, 56.25vw) * 16 / 9 * 0.8); }
 .modal-vimeo {
     position: absolute;
     inset: 0;
@@ -582,7 +585,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 /* Black band (artworks with data-theme="dark", e.g. Tool) */
-.modal--dark .modal-hero { background: #000; }
+.modal--dark .modal-hero { background: var(--band, #000); }   /* data-band-color can change it */
 
 /* Circles over the pop-up lettering (made in script.js): a disc behind the
    lettering follows the cursor, and the letters turn another colour where the

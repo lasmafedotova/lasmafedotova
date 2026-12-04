@@ -325,6 +325,9 @@ function openProject(card) {
     const posterSrc = card.dataset.poster || activeImg?.getAttribute('src');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
+    // data-band-color (optional): colour of the band behind the video / 3D model
+    if (card.dataset.bandColor) modal.style.setProperty('--band', card.dataset.bandColor);
+    else modal.style.removeProperty('--band');
     // Titles (big one + small one in the top bar): your SVG lettering if the artwork has one,
     // otherwise plain text
     // data-title-svg-large (optional): different lettering for the big title, e.g. on two lines
@@ -398,8 +401,7 @@ function openProject(card) {
         frame.title = title;
         frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
         frame.setAttribute('allowfullscreen', '');
-        frame.className = 'modal-vimeo';
-        if (activeVideo) modalMedia.style.background = getComputedStyle(activeVideo.parentElement).backgroundColor;
+        frame.className = 'modal-vimeo' + (card.dataset.videoFit === 'inset' ? ' modal-vimeo--inset' : '');
         addBandVideo(card);
         modalMedia.appendChild(frame);
     } else if (activeVideo) {
