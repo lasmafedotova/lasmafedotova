@@ -266,13 +266,11 @@ section[id] { scroll-margin-top: var(--header-h); }
 .about-name { line-height: 0; }
 .about-name-img { display: block; width: clamp(15rem, 25.7vw, 30.8rem); height: auto; }
 
-.about-facts { list-style: none; margin-top: 1.6em; display: grid; gap: 0.5em; }
-/* Icon column is as wide as the house icon; its left edge lines up with the name,
-   and the pin is centred under the house */
-.about-facts li { display: grid; grid-template-columns: 1.62em 1fr; column-gap: 1.02em; align-items: center; }
-.about-facts .about-icon { justify-self: center; }
+/* Location + contact: one row, icon then text */
+.about-facts { list-style: none; margin-top: 1.6em; display: flex; flex-wrap: wrap; gap: 0.5em 1.9em; }
+.about-facts li { display: flex; align-items: center; gap: 0.5em; }
 /* Icon width = its width in the design at 1920px (set as --w in index.html), scaled with the text */
-.about-icon { display: block; width: calc(var(--w) / 25 * 1em); height: auto; }
+.about-icon { display: block; flex: none; width: calc(var(--w) / 25 * 1em); height: auto; }
 
 .about-heading {
     line-height: 0;
@@ -288,25 +286,15 @@ section[id] { scroll-margin-top: var(--header-h); }
     height: auto;
 }
 
-.about-body { margin-top: 0.7em; max-width: 34em; line-height: 1.56; }
+.about-body { margin-top: 0.7em; max-width: 34em; line-height: 1.2; }
 
-/* Interest tags: white outline pills */
-.about-pills {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.05em 1.2em;      /* ≈26px between rows, 30px between pills at 1920px */
-    margin-top: 1.45em;
-    max-width: 24em;        /* wraps after "Contemporary art", like the design */
-}
-/* Pill text ≈19px at 1920px (never smaller than 13px on phones) */
-.about-pills li {
-    font-size: max(0.76em, 0.8125rem);
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    padding: 0.8em 1.55em;
-    white-space: nowrap;
-}
+/* Education / Interests / Hobbies: small caps label, text under it, thin line between blocks */
+.about-details { margin-top: 1.5em; }
+.about-details > div { padding-block: 0.95em 0.9em; }
+/* the line is ≈531px wide at 1920px; longer text may run past it, like the design */
+.about-details > div + div::before { content: ""; display: block; width: min(21.25em, 100%); border-top: 1px solid currentColor; margin: -0.95em 0 0.95em; }
+.about-details dt { font-size: 0.8em; text-transform: uppercase; }
+.about-details dd { margin: 0.55em 0 0; }
 
 /* ============================================
    WORKS — endless row of cards gliding right → left
@@ -865,7 +853,6 @@ section[id] { scroll-margin-top: var(--header-h); }
     .site-header { padding-block: 1.5rem; }
     .modal-bar { padding-block: 1.5rem; }
     .nav { --nav-gap: 1.25rem; }
-    .about-pills { gap: 0.75em 0.75em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
