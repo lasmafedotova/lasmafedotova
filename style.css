@@ -356,16 +356,15 @@ section[id] { scroll-margin-top: var(--header-h); }
     object-fit: cover;
 }
 .work-media img { object-fit: contain; }   /* drawings keep their white space */
-/* Cards with several drawings (Latvian sayings): each shows for ~3s, then crossfades
-   to the next. Change 9s (= 3 drawings × 3s) to make it slower or faster. */
+/* Cards with several drawings (Latvian sayings): each shows for 3s, then switches
+   straight to the next. Change 9s (= 3 drawings × 3s) to make it slower or faster. */
 .work-slides { position: relative; }
 .work-slides img { position: absolute; inset: 0; animation: work-slide 9s infinite; }
 .work-slides img:nth-child(2) { animation-delay: -6s; }
 .work-slides img:nth-child(3) { animation-delay: -3s; }
-@keyframes work-slide {
-    0%, 30%  { opacity: 1; }
-    36%, 94% { opacity: 0; }
-    100%     { opacity: 1; }
+@keyframes work-slide {          /* instant switch, no fade */
+    0%, 33.3%     { opacity: 1; }
+    33.4%, 100%   { opacity: 0; }
 }
 .artwork:hover .work-media,
 .artwork:focus-visible .work-media { transform: scale(1.02); }
