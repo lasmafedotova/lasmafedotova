@@ -572,7 +572,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 .modal-media:has(.modal-vimeo) { height: 56.25vw; }   /* video fills the full width: no band beside it */
 /* data-video-fit="inset": the video sits smaller inside the black band, like the 3D models */
 .modal-media:has(.modal-vimeo--inset) { height: min(72vh, 56.25vw); }
-.modal-vimeo.modal-vimeo--inset { width: min(100%, min(72vh, 56.25vw) * 16 / 9 * 0.8); }
+.modal-vimeo.modal-vimeo--inset { width: min(100%, min(72vh, 56.25vw) * 16 / 9); }   /* full height of the band, blue at the sides */
 .modal-vimeo {
     position: absolute;
     inset: 0;
