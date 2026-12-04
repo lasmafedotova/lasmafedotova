@@ -611,7 +611,23 @@ modal.addEventListener('close', () => {
         else history.replaceState(null, '', SITE_ROOT);
     }
     pushedWork = false;
+    returnToWorks();
 });
+
+// After closing an artwork the visitor lands back at the Works row:
+// at the spot they left, or — if they came straight from a link — at the Works heading.
+// (Some browsers, e.g. Safari, would otherwise jump to the top of the page.)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+let worksReturnY = null;
+function returnToWorks() {
+    const go = () => {
+        if (worksReturnY !== null) window.scrollTo({ top: worksReturnY, behavior: 'instant' });
+        else document.getElementById('works').scrollIntoView({ behavior: 'instant' });
+    };
+    go();
+    requestAnimationFrame(go);
+    setTimeout(go, 60);       // again, after the browser has handled "back"
+}
 
 // ---------- Address of each artwork: …/works/<name> ----------
 // <name> is the title in small letters with dashes ("Latvian sayings" → latvian-sayings),
@@ -634,6 +650,7 @@ function currentWork() {
 
 // open an artwork from the Works row and change the address
 function showWork(card) {
+    worksReturnY = window.scrollY;     // remember where the visitor was
     openProject(card);
     history.pushState({ work: slugOf(card) }, '', fromRoot(`works/${slugOf(card)}`));
     pushedWork = true;
