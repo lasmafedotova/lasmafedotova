@@ -269,6 +269,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 /* Location + contact: one row, icon then text */
 .about-facts { list-style: none; margin-top: 1.6em; display: flex; flex-wrap: wrap; gap: 0.5em 1.9em; }
 .about-facts li { display: flex; align-items: center; gap: 0.5em; }
+.about-facts .about-place { font-size: 0.84em; }   /* "Latvia" is a little smaller in the design (≈21px) */
 /* Icon width = its width in the design at 1920px (set as --w in index.html), scaled with the text */
 .about-icon { display: block; flex: none; width: calc(var(--w) / 25 * 1em); height: auto; }
 
@@ -289,12 +290,14 @@ section[id] { scroll-margin-top: var(--header-h); }
 .about-body { margin-top: 0.7em; max-width: 34em; line-height: 1.2; }
 
 /* Education / Interests / Hobbies: small caps label, text under it, thin line between blocks */
-.about-details { margin-top: 1.5em; }
-.about-details > div { padding-block: 0.95em 0.9em; }
+.about-details { margin-top: 1.6em; }
+.about-details > div { padding-block: 0.8em 1.45em; }
 /* the line is ≈531px wide at 1920px; longer text may run past it, like the design */
-.about-details > div + div::before { content: ""; display: block; width: min(21.25em, 100%); border-top: 1px solid currentColor; margin: -0.95em 0 0.95em; }
-.about-details dt { font-size: 0.8em; text-transform: uppercase; }
-.about-details dd { margin: 0.55em 0 0; }
+.about-details > div + div::before { content: ""; display: block; width: min(21.25em, 100%); border-top: 1px solid currentColor; margin: -0.8em 0 0.8em; }
+/* label and text are both 20px at 1920px */
+.about-details dt, .about-details dd { font-size: 0.8em; }
+.about-details dt { text-transform: uppercase; }
+.about-details dd { margin: 0.6em 0 0; }
 
 /* ============================================
    WORKS — endless row of cards gliding right → left
