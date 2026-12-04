@@ -204,7 +204,8 @@ let lastTime = 0, worksFrame = 0;
 function moveWorks(time) {
     const dt = lastTime ? Math.min(time - lastTime, 100) / 1000 : 0;
     lastTime = time;
-    const paused = mouseOver || dragging || worksStrip.contains(document.activeElement);
+    // only keyboard focus (Tab) pauses it — a card that was clicked or tapped doesn't
+    const paused = mouseOver || dragging || !!worksStrip.querySelector(':focus-visible');
     if (!paused) offset += WORKS_SPEED * dt;
     if (setWidth) offset = ((offset % setWidth) + setWidth) % setWidth;
     worksTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
@@ -228,6 +229,19 @@ worksStrip.addEventListener('pointermove', e => {
 });
 ['pointerup', 'pointercancel'].forEach(type =>
     worksStrip.addEventListener(type, () => { dragging = false; }));
+
+// After a work's pop-up closes the browser puts focus back on its card.
+// If the card was clicked or tapped, drop that focus so the row keeps moving
+// (keyboard users keep their place, and the row stays paused for them).
+let usedKeyboard = false;
+addEventListener('keydown', () => { usedKeyboard = true; }, true);
+addEventListener('pointerdown', () => { usedKeyboard = false; }, true);
+document.getElementById('project-modal').addEventListener('close', () => {
+    mouseOver = false;
+    setTimeout(() => {
+        if (!usedKeyboard && worksStrip.contains(document.activeElement)) document.activeElement.blur();
+    });
+});
 
 // open the pop-up (copies open the same artwork)
 worksTrack.addEventListener('click', e => {
