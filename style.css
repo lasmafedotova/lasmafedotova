@@ -538,7 +538,10 @@ section[id] { scroll-margin-top: var(--header-h); }
 .modal-media model-viewer {
     position: absolute;
     inset: 0;
+    opacity: 0;                        /* fades in when the model has loaded */
+    transition: opacity 0.4s ease;
 }
+.modal-media model-viewer.is-loaded { opacity: 1; }
 
 .modal-media model-viewer,
 .modal-media img,

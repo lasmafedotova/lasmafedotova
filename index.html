@@ -20,11 +20,11 @@
     <link rel="preload" href="fonts/HelveticaNeue-Regular.woff" as="font" type="font/woff" crossorigin>
 
     <!-- When you change style.css or script.js, raise the ?v= number (v=5, v=6…) so browsers load the new file -->
-    <link rel="stylesheet" href="style.css?v=41">
+    <link rel="stylesheet" href="style.css?v=42">
 
     <!-- 3D viewer (used in the project pop-up) -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
-    <script src="script.js?v=38" defer></script>
+    <script src="script.js?v=39" defer></script>
 </head>
 <body>
 
@@ -155,7 +155,6 @@
                   - data-process (optional: process photos, comma-separated; each needs a smaller
                     "-sm" copy next to it, e.g. tool-01.webp + tool-01-sm.webp)
                   - the picture: <img src="…"> or a looping <video src="…mp4" poster="…jpg" muted loop playsinline>
-                    (with a video, data-poster="…" is the picture used in the pop-up while a 3D model loads)
                   - data-vimeo="number" (optional): the full video shown large in the pop-up —
                     the number at the end of the Vimeo link, e.g. vimeo.com/1252544704;
                     for an "Unlisted" video also data-vimeo-h="…" (the h=… part of its embed code)
@@ -166,8 +165,7 @@
                 Cards appear in the same order as in this file.
             -->
             <!-- Endless row of works, gliding right → left (script.js repeats it to fill the screen).
-                 Each card: a picture (<img>) or a looping video (<video>), then the lettering + year.
-                 For a video card, data-poster is the picture shown in the pop-up while the 3D model loads. -->
+                 Each card: a picture (<img>) or a looping video (<video>), then the lettering + year. -->
             <div class="works-strip">
                 <div class="works-track">
                     <article class="artwork" tabindex="0" role="button" aria-label="Tool, 2025"
@@ -179,8 +177,7 @@
                                 data-info="Material: Plaster | Dimensions: 24 × 16,5 × 16 cm | 3D model: RealityScan, Blender"
                                 data-sketches="images/tool-sketches-v3.svg"
                                 data-title-svg="images/titles/tool.svg"
-                                data-process="images/process/tool-01.webp, images/process/tool-02.webp, images/process/tool-03.webp, images/process/tool-04.webp, images/process/tool-05.webp, images/process/tool-06.webp, images/process/tool-07.webp, images/process/tool-08.webp"
-                                data-poster="images/tool-1.png">
+                                data-process="images/process/tool-01.webp, images/process/tool-02.webp, images/process/tool-03.webp, images/process/tool-04.webp, images/process/tool-05.webp, images/process/tool-06.webp, images/process/tool-07.webp, images/process/tool-08.webp">
                         <div class="work-media" style="background:#000">
                             <video src="videos/tool-loop.mp4" poster="videos/tool-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
                         </div>
@@ -264,8 +261,7 @@
                                 data-description="The work takes the form of a monumental book in which, instead of pages, a labyrinth of lead and tin unfolds. The sheen of the metals, traces of oxidation and shifting textures create the impression that the book has become a spatial experience – a text that cannot be read with the eyes, only walked through with the mind."
                                 data-info="Material: Lead, tin | Dimensions: 27 × 21 × 0,4 cm | 3D model: RealityScan, Blender"
                                 data-sketches="images/labyrinth-sketches.svg"
-                                data-process="images/process/labyrinth-01.webp, images/process/labyrinth-02.webp, images/process/labyrinth-03.webp, images/process/labyrinth-04.webp, images/process/labyrinth-05.webp, images/process/labyrinth-06.webp, images/process/labyrinth-07.webp"
-                                data-poster="videos/labyrinth-loop.jpg">
+                                data-process="images/process/labyrinth-01.webp, images/process/labyrinth-02.webp, images/process/labyrinth-03.webp, images/process/labyrinth-04.webp, images/process/labyrinth-05.webp, images/process/labyrinth-06.webp, images/process/labyrinth-07.webp">
                         <div class="work-media" style="background:#000">
                             <video src="videos/labyrinth-loop.mp4" poster="videos/labyrinth-loop.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
                         </div>

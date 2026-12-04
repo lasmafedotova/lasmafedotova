@@ -335,8 +335,6 @@ function openProject(card) {
     let pendingViewer = null;
     const activeImg = card.querySelector('.work-media img');
     const activeVideo = card.querySelector('.work-media video');
-    // picture shown while a 3D model loads: data-poster, otherwise the card's picture
-    const posterSrc = card.dataset.poster || activeImg?.getAttribute('src');
 
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
     // data-band-color (optional): colour of the band behind the video / 3D model
@@ -390,8 +388,7 @@ function openProject(card) {
     modalMedia.style.background = '';
 
     if (model) {
-        // Show the artwork image until the 3D model has loaded
-        if (posterSrc) modalMedia.style.backgroundImage = `url("${fromRoot(posterSrc)}")`;
+        // No placeholder picture: the band stays empty and the 3D model fades in once loaded
         const viewer = document.createElement('model-viewer');
         viewer.setAttribute('src', model);
         viewer.setAttribute('alt', `3D model: ${title}`);
@@ -401,9 +398,10 @@ function openProject(card) {
         // Look of the 3D model — adjust in VIEWER_LOOK above
         Object.entries(VIEWER_LOOK).forEach(([k, v]) => viewer.setAttribute(k, v));
         viewer.addEventListener('load', () => {
-            modalMedia.style.backgroundImage = 'none';
+            viewer.classList.add('is-loaded');
             viewer.updateFraming?.();   // re-center now that the model and pop-up size are known
         });
+        viewer.addEventListener('error', () => viewer.classList.add('is-loaded'));   // never stay hidden
         pendingViewer = viewer;
     } else if (card.dataset.vimeo) {
         // full video from Vimeo (with sound and controls)
