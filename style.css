@@ -731,6 +731,8 @@ section[id] { scroll-margin-top: var(--header-h); }
     margin: calc(var(--sq) * 0.66) 0 calc(var(--sq) * 1.6) 8.6%;
 }
 .modal-sketches img[hidden] { display: none; }
+/* sketch files drawn across the whole grid width (e.g. Labyrinth) */
+.modal-sketches .sketches-svg[data-grid="full"] { width: 100%; margin-left: 0; }
 
 /* each sketch part fades in while scrolling (set by script.js) */
 .sketch-part { transition: opacity 0.25s linear; }
