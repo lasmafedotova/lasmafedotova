@@ -283,8 +283,8 @@ letterCircle(modal.querySelector('.process-title-wrap'),
 
 // Width ÷ height of each title SVG (read from its viewBox), so the lettering keeps its shape
 const titleRatios = new Map();
-function setTitleRatio(src) {
-    const apply = (r) => modal.style.setProperty('--title-ratio', r);
+function setTitleRatio(src, el = modal) {
+    const apply = (r) => el.style.setProperty('--title-ratio', r);
     if (titleRatios.has(src)) return apply(titleRatios.get(src));
     fetch(src).then(r => r.text()).then(svg => {
         const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1]?.trim().split(/[\s,]+/).map(Number);
@@ -327,17 +327,22 @@ function openProject(card) {
     modal.classList.toggle('modal--dark', card.dataset.theme === 'dark');
     // Titles (big one + small one in the top bar): your SVG lettering if the artwork has one,
     // otherwise plain text
-    [modalTitle, modalBarTitle].forEach(el => {
-        el.classList.toggle('svg-title', !!titleSvg);
-        if (titleSvg) {
-            el.style.setProperty('--src', `url("${titleSvg}")`);
+    // data-title-svg-large (optional): different lettering for the big title, e.g. on two lines
+    const largeSvg = card.dataset.titleSvgLarge ? fromRoot(card.dataset.titleSvgLarge) : titleSvg;
+    [[modalTitle, largeSvg], [modalBarTitle, titleSvg]].forEach(([el, src]) => {
+        el.classList.toggle('svg-title', !!src);
+        el.style.removeProperty('--title-ratio');
+        // two-line big title: taller, so each line keeps the size from the design
+        if (el === modalTitle) el.style.setProperty('--h', largeSvg !== titleSvg ? 'clamp(6rem, 10.7vw, 12.9rem)' : '');
+        if (src) {
+            el.style.setProperty('--src', `url("${src}")`);
             el.innerHTML = `<span class="sr-only">${title}</span>`;
+            setTitleRatio(src, el);
         } else {
             el.style.removeProperty('--src');
             el.textContent = title;
         }
     });
-    if (titleSvg) setTitleRatio(titleSvg);
 
     // Info table on the right: data-info="Label: value | Label: value", then the year
     const rows = (card.dataset.info || '').split('|').map(s => s.trim()).filter(Boolean)
