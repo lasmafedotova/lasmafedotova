@@ -333,7 +333,9 @@ function openProject(card) {
         el.classList.toggle('svg-title', !!src);
         el.style.removeProperty('--title-ratio');
         // two-line big title: taller, so each line keeps the size from the design
-        if (el === modalTitle) el.style.setProperty('--h', largeSvg !== titleSvg ? 'clamp(6rem, 10.7vw, 12.9rem)' : '');
+        // data-title-size (optional): big title height in % of the screen width at 1920px, from the layout
+        const size = parseFloat(card.dataset.titleSize);
+        if (el === modalTitle) el.style.setProperty('--h', size ? `clamp(4.5rem, ${size}vw, ${size * 1.2}rem)` : '');
         if (src) {
             el.style.setProperty('--src', `url("${src}")`);
             el.innerHTML = `<span class="sr-only">${title}</span>`;
